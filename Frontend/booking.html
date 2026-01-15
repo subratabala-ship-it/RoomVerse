@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modify Booking - RoomVerse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+    
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: #333;
+            background: #f8f9fa;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        /* ========= NAVBAR STYLES ========= */
+        .navbar {
+            background: #fff; /* Ubuntu font will be applied here */
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 12px 0;
+            font-family: 'Ubuntu', sans-serif; /* Added Ubuntu font */
+        }
+
+        .nav-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 600;
+            color: #ff7a00;
+        }
+
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 4px;
+        }
+        .nav-toggle i { font-size: 24px; color: #333; }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #ff7a00;
+        }
+
+        .post-btn {
+            background: #ff7a00;
+            color: white !important;
+            padding: 10px 20px;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+
+        .post-btn:hover {
+            background: #e66a00;
+        }
+
+        .account-bar {
+            display: none;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-actions-container {
+            position: relative;
+        }
+
+        .user-actions-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8f9fa;
+            border: 1px solid #e8eaed;
+            border-radius: 20px;
+            padding: 6px 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .user-actions-group:hover {
+            background: #e8eaed;
+        }
+
+        .account-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #ff7a00;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-dropdown-menu {
+            position: absolute;
+            top: 120%; /* Adjusted position */
+            right: 0;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            min-width: 220px;
+            opacity: 0; visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s;
+            display: none;
+        }
+
+        .user-dropdown-menu.active {
+            display: block;
+        }
+
+        .dropdown-header {
+            padding: 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 12px 16px;
+            font-family: 'Ubuntu', sans-serif; /* Added Ubuntu font */
+            text-decoration: none;
+            color: #333;
+            transition: background 0.2s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+        }
+
+        .dropdown-divider {
+            height: 1px; /* Divider style from view-tours */
+            background: #e5e7eb;
+            margin: 8px 0;
+        }
+
+        .sign-out-btn {
+            color: #dc2626; /* Consistent sign out color */
+        }
+
+        /* ========= HEADER SECTION ========= */
+        .header-section {
+            background: white;
+            padding: 20px 0;
+            border-bottom: 1px solid #e8eaed;
+        }
+
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #ff7a00;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 18px;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #e66a00;
+        }
+
+        .back-icon {
+            font-size: 20px;
+        }
+
+        /* ========= MAIN CONTENT ========= */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 40px;
+            padding: 40px 0;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ========= SAVINGS BANNER ========= */
+        .savings-banner {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            border: 2px solid #ffb74d;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .savings-icon {
+            font-size: 24px;
+        }
+
+        .savings-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #f57c00;
+        }
+
+        .savings-amount {
+            color: #e65100;
+            font-weight: 700;
+        }
+
+        /* ========= BOOKING FORM ========= */
+        .booking-form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .section-number {
+            background: #333;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .section-description {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-input {
+            padding: 12px 16px;
+            border: 2px solid #e8eaed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background: white;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #ff7a00;
+            box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.1);
+        }
+
+        .phone-input-group {
+            display: flex;
+            align-items: center;
+        }
+
+        .country-code {
+            background: #f8f9fa;
+            border: 2px solid #e8eaed;
+            border-right: none;
+            border-radius: 8px 0 0 8px;
+            padding: 12px 16px;
+            font-weight: 600;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 80px;
+        }
+
+        .phone-input {
+            border-radius: 0 8px 8px 0;
+            flex: 1;
+        }
+
+        .verified-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #137333;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .verified-icon {
+            background: #137333;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .continue-btn {
+            background: #137333;
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+        }
+
+        .continue-btn:hover {
+            background: #0f5132;
+        }
+
+        .continue-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* ========= BOOKING SUMMARY ========= */
+        .booking-summary {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .property-info {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .property-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .property-details h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .property-location {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .property-rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rating-badge {
+            background: #137333;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .rating-text {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .booking-duration {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .booking-details {
+            margin-bottom: 25px;
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            padding: 8px 0;
+        }
+
+        .detail-icon {
+            color: #666;
+            width: 20px;
+        }
+
+        .detail-text {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            margin-left: auto;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .room-type-badge {
+            background: #f8f9fa;
+            color: #333;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* ========= PRICE BREAKDOWN ========= */
+        .price-breakdown {
+            border-top: 1px solid #e8eaed;
+            padding-top: 20px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .price-label {
+            color: #333;
+        }
+
+        .price-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .discount-row {
+            color: #137333;
+        }
+
+        .discount-value {
+            color: #137333;
+        }
+
+        .total-row {
+            border-top: 2px solid #e8eaed;
+            padding-top: 15px;
+            margin-top: 15px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .total-label {
+            color: #333;
+        }
+
+        .total-value {
+            color: #ff7a00;
+            font-size: 24px;
+        }
+
+        /* ========= RESPONSIVE ========= */
+        @media (max-width: 768px) {
+            .nav-toggle {
+                display: flex;
+            }
+
+            .nav-menu {
+                position: fixed;
+                left: -100%;
+                top: 70px;
+                flex-direction: column;
+                background-color: white;
+                width: 100%;
+                text-align: center;
+                transition: 0.3s;
+                box-shadow: 0 10px 27px rgba(0,0,0,0.05);
+                padding: 20px 0;
+            }
+
+            .nav-menu.active {
+                left: 0;
+            }
+
+            .nav-links {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .booking-summary {
+                position: static;
+                order: -1;
+            }
+
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 20px 0; /* Adjusted padding */
+            }
+
+            .section-title {
+                font-size: 20px;
+            }
+
+            .country-code {
+                min-width: 70px;
+                padding: 12px 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-inner {
+                padding: 0 16px;
+            }
+
+            .booking-form-card,
+            .booking-summary {
+                padding: 20px;
+            }
+
+            .savings-banner {
+                flex-direction: column;
+                text-align: center;
+                gap: 8px;
+            }
+
+            .property-info {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .detail-row {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+
+            .detail-value {
+                margin-left: 0;
+            }
+        }
+
+        /* ========= ANIMATIONS ========= */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- ========= NAVBAR ========= -->
+    <nav class="navbar">
+        <div class="nav-inner">
+            <div class="logo-group">
+                <img src="images/roomverse-logo.jpg" alt="Logo" class="logo">
+                <strong class="logo-text">RoomVerse</strong>
+            </div>
+            <!-- Hamburger Menu Icon -->
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <!-- Navigation Links and Account Bar Wrapper -->
+            <div class="nav-menu" id="navMenu">
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="index.html#feedback-section">Feedback</a></li>
+                    <li><a href="index.html#contact-section">Contactus</a></li>
+                    <li><a href="post-property1.html" class="post-btn">Post Property</a></li>
+                </ul>
+                <div class="account-bar" id="accountBar" style="display:none;">
+                    <div class="user-actions-container">
+                        <button class="user-actions-group" title="Account menu" id="userActionsToggle">
+                            <span class="my-properties-btn"><i class="fas fa-bars"></i></span>
+                            <div class="account-avatar" id="avatar"></div>
+                        </button>
+                        <div class="user-dropdown-menu" id="userDropdownMenu">
+                            <div class="dropdown-header"><div class="account-name" id="name"></div></div>
+                            <a href="Dashboard.html" class="dropdown-item">My Properties</a>
+                            <a href="view-tours.html" class="dropdown-item">View Tours</a>
+                            <a href="booking-status.html" class="dropdown-item">Booking Status</a>
+                            <div class="dropdown-divider"></div>
+                            <button id="signOutBtn" class="dropdown-item sign-out-btn">Sign Out</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========= HEADER SECTION ========= -->
+    <div class="header-section">
+        <div class="container" style="max-width: 1200px;">
+            <a href="view-details.html" class="back-link" id="modifyBookingLink">
+                <i class="fas fa-chevron-left back-icon"></i>
+                <span>Modify your booking</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ========= MAIN CONTENT ========= -->
+    <div class="container" style="max-width: 1200px;">
+        <style>
+            /* Override nav-inner to match other pages */
+            .nav-inner { max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+            .user-dropdown-menu.active { opacity: 1; visibility: visible; transform: translateY(0); display: block; }
+        </style>
+        <div class="main-content">
+            <!-- Left Side - Booking Form -->
+            <div class="form-section-container">
+                <!-- Savings Banner -->
+                <div class="savings-banner fade-in">
+                    <div class="savings-icon">🔑</div>
+                    <div class="savings-text">
+                        Your new beginning is just a click away.
+                    </div>
+                </div>
+
+                <!-- Booking Form -->
+                <div class="booking-form-card fade-in">
+                    <div class="success-message" id="successMessage">
+                        <i class="fas fa-check-circle"></i> Booking details updated successfully!
+                    </div>
+                    
+                    <div class="error-message" id="errorMessage">
+                        <i class="fas fa-exclamation-circle"></i> Please fill in all required fields correctly.
+                    </div>
+
+                    <div class="form-section">
+                        <div class="section-header">
+                            <div class="section-number">1</div>
+                            <div class="section-title">Enter your details</div>
+                        </div>
+                        
+                        <p class="section-description">
+                            We will use these details to share your booking information
+                        </p>
+                        
+                        <form id="bookingForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="fullName">Full Name</label>
+                                    <input type="text" id="fullName" class="form-input" value="Subh" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="email">Email Address</label>
+                                    <input type="email" id="email" class="form-input" value="ram01@gmail.com" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="mobile">Mobile Number</label>
+                                <div class="phone-input-group">
+                                    <div class="country-code">
+                                        <span>🇮🇳</span>
+                                        <span>+91</span>
+                                    </div>
+                                    <input type="tel" id="mobile" class="form-input phone-input" placeholder="10-digit mobile number" required>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="continue-btn" id="continueBtn">
+                                Continue
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side - Booking Summary -->
+            <div class="booking-summary fade-in">
+                <div class="property-info">
+                    <img src="images/roomverse-default.jpeg" alt="Property" class="property-image" id="propertyImage">
+                    <div class="property-details">
+                        <h3 id="propertyName">Townhouse Jyoti Mahal Road</h3>
+                        <p class="property-location" id="propertyLocation">Rayagada</p>
+                    </div>
+                </div>
+
+                <div class="booking-details">
+                    <div class="detail-row">
+                        <i class="fas fa-calendar detail-icon"></i>
+                        <span class="detail-text">Booking Date</span>
+                        <span class="detail-value" id="bookingDate">Sat, 6 Sep</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <i class="fas fa-bed detail-icon"></i>
+                        <span class="detail-text">BHK Type</span>
+                        <span class="detail-value" id="bhkType">2 BHK</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <i class="fas fa-couch detail-icon"></i>
+                        <span class="detail-text">Furnishing</span>
+                        <span class="detail-value" id="furnishingType">Semi-Furnished</span>
+                    </div>
+                </div>
+
+                <div class="price-breakdown">
+                    <div class="price-row">
+                        <span class="price-label" id="priceLabel">Room Price</span>
+                        <span class="price-value" id="originalPrice">₹3925</span>
+                    </div>
+                    
+                    <div class="price-row total-row">
+                        <span class="total-label">Payable Amount</span>
+                        <span class="total-value" id="totalAmount">₹874</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========= FOOTER ========= -->
+    <footer style="background: #1e1e1e; color: #fff; text-align: center; padding: 25px 0; margin-top: 40px; font-size: 14px;">
+        &copy; 2025 RoomVerse Portal. All rights reserved.
+    </footer>
+
+    <script>
+        // Firebase Configuration (if available)
+        if (typeof firebase !== 'undefined') {
+            firebase.auth().onAuthStateChanged(user => {
+                if (user) {
+                    document.getElementById('accountBar').style.display = 'flex';
+                    document.getElementById('name').textContent = user.displayName || user.email.split('@')[0];
+                    document.getElementById('avatar').textContent = (user.displayName || user.email)[0].toUpperCase();
+                    
+                    // Pre-fill form with user data if available
+                    if (user.displayName) {
+                        document.getElementById('fullName').value = user.displayName;
+                    }
+                    if (user.email) {
+                        document.getElementById('email').value = user.email;
+                    }
+                    if (user.phoneNumber) {
+                        // Pre-fill number and mark as verified if already in Firebase auth
+                        document.getElementById('mobile').value = user.phoneNumber.replace('+91', '');
+                    }
+                }
+            });
+
+            document.getElementById('signOutBtn')?.addEventListener('click', () => {
+                firebase.auth().signOut().then(() => {
+                    window.location.href = 'index.html';
+                }).catch(error => {
+                    console.error('Sign out error:', error);
+                    showMessage('Error signing out. Please try again.', 'error');
+                });
+            });
+        }
+
+        // --- NAVBAR TOGGLE ---
+        const navToggle = document.getElementById('navToggle');
+        const navMenu = document.getElementById('navMenu');
+        navToggle?.addEventListener('click', () => {
+            navToggle.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+
+        // --- HELPER FUNCTIONS ---
+        function showMessage(message, type) {
+            const successMsg = document.getElementById('successMessage');
+            const errorMsg = document.getElementById('errorMessage');
+            successMsg.style.display = 'none';
+            errorMsg.style.display = 'none';
+
+            if (type === 'success') {
+                successMsg.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+                successMsg.style.display = 'block';
+            } else {
+                errorMsg.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        function isValidEmail(email) {
+            const re = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+            return re.test(String(email).toLowerCase());
+        }
+
+        function isValidMobile(mobile) {
+            const re = /^[6-9]\d{9}$/;
+            return re.test(mobile);
+        }
+
+        // Form Validation and Submission
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const mobile = document.getElementById('mobile').value.trim();
+            
+            // Validation
+            if (!fullName || fullName.length < 2) {
+                showMessage('Please enter a valid full name.', 'error');
+                return;
+            }
+            
+            if (!isValidEmail(email)) {
+                showMessage('Please enter a valid email address.', 'error');
+                return;
+            }
+            
+            if (!isValidMobile(mobile)) {
+                showMessage('Please enter a valid 10-digit mobile number.', 'error');
+                return;
+            }
+            
+            // Store user data to pass to the payment page
+            const userData = {
+                fullName: fullName,
+                email: email,
+                mobile: mobile
+            };
+            sessionStorage.setItem('bookingUserData', JSON.stringify(userData));
+            // Also pass property data to the next page
+
+            // Disable button and show processing state before redirecting
+            const continueBtn = document.getElementById('continueBtn');
+            continueBtn.disabled = true;
+            continueBtn.textContent = 'Processing...';
+
+            // Redirect to the payment page
+            window.location.href = 'payment.html';
+        });
+
+        // --- DATA POPULATION FROM PREVIOUS PAGE ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Helper function to format currency
+            function formatCurrency(amount) {
+                if (typeof amount !== 'number') return 'N/A';
+                try {
+                    return new Intl.NumberFormat('en-IN', { 
+                        style: 'currency', 
+                        currency: 'INR', 
+                        maximumFractionDigits: 0 
+                    }).format(amount);
+                } catch (e) {
+                    return `₹${amount}`;
+                }
+            }
+
+            // Helper function to get a safe image URL
+            function getImageUrl(url, apiBaseUrl) {
+                if (!url) return 'images/roomverse-default.jpeg';
+                // This logic should match the one in view-details.html
+                if (url.startsWith('/api/')) return `${apiBaseUrl}${url}`;
+                if (url.startsWith('/')) return url.substring(1);
+                return url;
+            }
+
+            const propertyDataJSON = sessionStorage.getItem('bookingPropertyData');
+            
+            if (propertyDataJSON) {
+                try {
+                    const property = JSON.parse(propertyDataJSON);
+                    const API_BASE_URL = 'http://localhost:5002';
+
+                    // --- Update Modify Link to point to the correct property details page ---
+                    const modifyLink = document.getElementById('modifyBookingLink');
+                    if (property && property._id) {
+                        modifyLink.href = `view-details.html?id=${property._id}`;
+                    } else {
+                        // Fallback in case property data is incomplete
+                        modifyLink.href = 'result.html';
+                    }
+
+                    // --- Update Booking Summary Card ---
+
+                    // Update Property Info
+                    document.getElementById('propertyName').textContent = property.title || 'Property Name';
+                    document.getElementById('propertyLocation').textContent = property.address || 'Location';
+                    
+                    const imageUrl = (property.photoURLs && property.photoURLs.length > 0) 
+                        ? getImageUrl(property.photoURLs[0], API_BASE_URL) 
+                        : 'images/roomverse-default.jpeg';
+                    document.getElementById('propertyImage').src = imageUrl;
+
+                    // Update Booking Details
+                    const today = new Date();
+                    const options = { weekday: 'short', day: 'numeric', month: 'short' };
+                    document.getElementById('bookingDate').textContent = today.toLocaleDateString('en-GB', options);
+
+                    document.getElementById('bhkType').textContent = property.bhk || 'N/A';
+                    document.getElementById('furnishingType').textContent = property.furnishing || 'N/A';
+
+                    // Update Price Breakdown
+                    const basePrice = property.price || 0;
+                    document.getElementById('originalPrice').textContent = formatCurrency(basePrice);
+                    
+                    // Total amount is now the base price since discounts are removed
+                    const totalAmount = basePrice;
+
+                    document.getElementById('totalAmount').textContent = formatCurrency(Math.max(0, totalAmount));
+
+                    // Clean up session storage after use
+                    // We keep 'bookingPropertyData' for the payment page to use, it will be cleaned up there.
+
+                } catch (error) {
+                    console.error('Failed to parse property data for booking:', error);
+                    // If there's an error, the page will just show its default placeholder data.
+                }
+            }
+        });
+    </script>
+</body>
+</html>

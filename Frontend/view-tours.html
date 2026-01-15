@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Tours - RoomVerse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #f4f7fb; color: #333; }
+        .container { width: 95%; max-width: 1300px; margin: auto; }
+
+        /* Navbar Styles from index.html */
+        .navbar { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; padding: 12px 0; font-family: 'Ubuntu', sans-serif; }
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+        .logo-group { display: flex; align-items: center; gap: 12px; }
+        .logo { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
+        .logo-text { color: #ff7a00; font-size: 24px; font-weight: 600; }
+        .nav-toggle { display: none; flex-direction: column; cursor: pointer; background: none; border: none; padding: 4px; }
+        .nav-menu { display: flex; align-items: center; gap: 2rem; }
+        .nav-toggle i { font-size: 24px; color: #333; }
+        .nav-links { display: flex; list-style: none; gap: 2rem; }
+        .nav-links a { color: #333; text-decoration: none; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: #ff7a00; }
+        .post-btn { background: #ff7a00; color: white !important; padding: 10px 20px; border-radius: 6px; transition: background 0.3s; }
+        .post-btn:hover { background: #e66a00; }
+        .account-bar { display: flex; align-items: center; }
+        .user-actions-container { position: relative; }
+        .user-actions-group { display: flex; align-items: center; gap: 8px; background: #f8f9fa; border: 1px solid #e8eaed; border-radius: 20px; padding: 6px 12px; cursor: pointer; transition: background 0.2s; }
+        .user-actions-group:hover { background: #e8eaed; }
+        .my-properties-btn { font-size: 18px; }
+        .account-avatar { width: 32px; height: 32px; border-radius: 50%; background: #ff7a00; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; }
+        .user-dropdown-menu { position: absolute; top: 120%; right: 0; background: white; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); min-width: 220px; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s; z-index: 100; }
+        .user-dropdown-menu.active { opacity: 1; visibility: visible; transform: translateY(0); }
+        .dropdown-header { padding: 16px; border-bottom: 1px solid #e5e7eb; }
+        .account-name { font-weight: 600; color: #1f2937; font-size: 15px; }
+        .dropdown-item { display: block; padding: 12px 16px; color: #4b5563; text-decoration: none; transition: background 0.2s; border: none; background: none; width: 100%; text-align: left; cursor: pointer; font-family: 'Ubuntu', sans-serif; font-size: 14px; }
+        .dropdown-item:hover { background: #f3f4f6; }
+        .dropdown-item.active { background: #eff6ff; color: #2563eb; font-weight: 500; }
+        .dropdown-divider { height: 1px; background: #e5e7eb; margin: 8px 0; }
+        .sign-out-btn { color: #dc2626; font-weight: 500; }        
+
+        /* Page Header */
+        .page-header {
+            padding: 40px 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #e0f2fe, #dbeafe);
+            margin-bottom: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.07);
+            border: 1px solid #dbeafe;
+        }
+        .page-header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1e3a8a; /* Darker blue for contrast */
+            margin-bottom: 8px;
+        }
+        .page-header p { font-size: 16px; color: #475569; }
+
+        /* Message Container */
+        #messageContainer { margin-bottom: 20px; }
+        .message-alert { padding: 16px 20px; border-radius: 8px; font-size: 15px; font-weight: 500; text-align: center; margin-bottom: 15px; animation: slideIn 0.3s ease; }
+        .message-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .message-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Tours Sections */
+        .tours-section { margin-bottom: 50px; }
+        .section-title { font-size: 24px; font-weight: 600; color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #2563eb; display: flex; align-items: center; gap: 10px; }
+        .section-title i { color: #2563eb; }
+        .tours-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 30px; }
+
+        /* Tour Card */
+        .tour-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+            position: relative; /* Needed for the remove button */
+        }
+        .remove-card-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0,0,0,0.4);
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 10;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .remove-card-btn:hover { background: rgba(0,0,0,0.7); }
+        .tour-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+        .card-image { width: 100%; height: 200px; object-fit: cover; background: #f3f4f6; }
+        .card-content { padding: 24px; }
+        .status-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-confirmed { background: #d1fae5; color: #065f46; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+        .property-title { font-size: 20px; font-weight: 600; color: #1f2937; margin-bottom: 8px; }
+        .property-address { color: #6b7280; font-size: 14px; margin-bottom: 16px; display: flex; align-items: center; gap: 6px; }
+        .property-address i { color: #9ca3af; }
+        .tour-info { background: #f9fafb; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; }
+        .info-row:last-child { margin-bottom: 0; }
+        .info-label { color: #6b7280; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+        .info-label i { color: #9ca3af; width: 16px; }
+        .info-value { color: #1f2937; font-weight: 600; }
+        .guest-details { background: #eff6ff; padding: 14px; border-radius: 8px; margin-top: 16px; border-left: 4px solid #2563eb; }
+        .guest-details h4 { font-size: 13px; color: #1e40af; font-weight: 600; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .guest-info { font-size: 14px; color: #1f2937; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .guest-info:last-child { margin-bottom: 0; }
+        .guest-info i { width: 20px; color: #3b82f6; }
+        .cancellation-reason { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 12px; border-radius: 8px; font-size: 13px; margin-top: 12px; }
+        .cancellation-reason strong { display: block; margin-bottom: 4px; color: #78350f; }
+        .action-buttons { display: flex; gap: 10px; margin-top: 16px; }
+        .btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; font-family: 'Poppins', sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .btn:disabled { background: #9ca3af; color: white; cursor: not-allowed; opacity: 0.6; }
+        .btn-confirm { background: #10b981; color: white; }
+        .btn-confirm:hover:not(:disabled) { background: #059669; }
+        .btn-decline { background: #ef4444; color: white; }
+        .btn-decline:hover:not(:disabled) { background: #dc2626; }
+        .btn-cancel { background: #6b7280; color: white; }
+        .btn-cancel:hover:not(:disabled) { background: #4b5563; }
+        .empty-state { text-align: center; padding: 60px 20px; color: #9ca3af; grid-column: 1 / -1; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .empty-state i { font-size: 48px; color: #d1d5db; margin-bottom: 20px; }
+        .empty-state p { font-size: 16px; margin-bottom: 10px; color: #6b7280; }
+
+        /* Loading State */
+        .loading-spinner { display: flex; justify-content: center; align-items: center; padding: 40px; }
+        .spinner { border: 4px solid #f3f4f6; border-top: 4px solid #2563eb; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Decline Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 1rem; }
+        .modal-overlay.visible { display: flex; }
+        .modal-content { background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 500px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h3 { font-size: 22px; color: #1f2937; }
+        .modal-close { background: none; border: none; font-size: 28px; color: #9ca3af; cursor: pointer; transition: color 0.2s; }
+        .modal-close:hover { color: #1f2937; }
+        .modal-content p { font-size: 15px; color: #6b7280; margin-bottom: 20px; line-height: 1.6; }
+        #declineReason { width: 100%; min-height: 100px; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 15px; margin-bottom: 20px; resize: vertical; transition: border-color 0.3s; }
+        #declineReason:focus { outline: none; border-color: #2563eb; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+        .modal-btn { padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; font-family: 'Poppins', sans-serif; font-size: 14px; transition: all 0.3s; }
+        .btn-cancel-modal { background: #f3f4f6; border: 1px solid #d1d5db; color: #4b5563; }
+        .btn-cancel-modal:hover { background: #e5e7eb; }
+        .btn-submit-decline { background: #ef4444; border: none; color: white; }
+        .btn-submit-decline:hover { background: #dc2626; }
+
+        /* Footer */
+        footer { background: #1e1e1e; color: #fff; text-align: center; padding: 25px 0; margin-top: 60px; font-size: 14px; }        
+
+        /* ==================== Responsive Styles ==================== */
+
+        /* --- Mobile & Tablet Styles (max-width: 768px) --- */
+        @media (max-width: 768px) {
+            /* Adjust navbar container padding */
+            .nav-inner {
+                padding: 0 1rem;
+            }
+
+            /* Display the hamburger menu toggle */
+            .nav-toggle {
+                display: flex;
+            }
+
+            /* Style the mobile navigation menu */
+            .nav-menu {
+                display: none; /* Hide by default */
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: #fff;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                padding: 1rem;
+                box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            }
+
+            /* Show the menu when active */
+            .nav-menu.active {
+                display: flex;
+            }
+
+            /* Stack navigation links vertically */
+            .nav-links {
+                flex-direction: column;
+                gap: 0;
+                width: 100%;
+            }
+            .nav-links li {
+                width: 100%;
+            }
+            .nav-links a {
+                display: block;
+                padding: 12px;
+                border-bottom: 1px solid #f3f4f6;
+            }
+            .nav-links a:hover {
+                background: #f3f4f6;
+            }
+
+            /* Center the account bar in the mobile menu */
+            .account-bar {
+                margin-top: 1rem;
+                justify-content: center;
+            }
+
+            /* Adjust main content for smaller screens */
+            .tours-grid {
+                grid-template-columns: 1fr;
+            }
+            .page-header h1 {
+                font-size: 28px;
+            }
+        }
+
+        /* --- Desktop Styles (min-width: 769px) --- */
+        @media (min-width: 769px) {
+            /* Ensure hamburger is hidden on desktop */
+            .nav-toggle {
+                display: none;
+            }
+
+            /* Ensure nav menu is always visible on desktop */
+            .nav-menu {
+                display: flex;
+            }
+        }
+
+    </style>
+</head>
+<body>
+  <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-inner">
+            <div class="logo-group">
+                <img src="images/roomverse-logo.jpg" alt="Logo" class="logo">
+                <strong class="logo-text">RoomVerse</strong>
+            </div>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="nav-menu" id="navMenu">
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="index.html#feedback-section">Feedback</a></li>
+                    <li><a href="index.html#contact-section">Contactus</a></li>
+                </ul>
+                <div class="account-bar" id="accountBar" style="display:none;">
+                    <div class="user-actions-container">
+                        <button class="user-actions-group" title="Account menu" id="userActionsToggle">
+                            <span class="my-properties-btn" style="font-size: 18px;"><i class="fas fa-bars"></i></span>
+                            <div class="account-avatar" id="avatar"></div>
+                        </button>
+                        <div class="user-dropdown-menu" id="userDropdownMenu">
+                            <div class="dropdown-header"><div class="account-name" id="name"></div></div>
+                            <a href="Dashboard.html" class="dropdown-item">My Properties</a>
+                            <a href="view-tours.html" class="dropdown-item active">View Tours</a>
+                            <a href="booking-status.html" class="dropdown-item">Booking Status</a>
+                            <div class="dropdown-divider"></div>
+                            <button id="signOutBtn" class="dropdown-item sign-out-btn">Sign Out</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-calendar-check"></i> My Tours</h1>
+            <p>Manage your requested tours and incoming requests for your properties</p>
+        </div>
+
+        <!-- Message Container -->
+        <div id="messageContainer"></div>
+
+        <!-- Guest Tours Section -->
+        <div class="tours-section">
+            <h2 class="section-title">
+                <i class="fas fa-user"></i> My Tour Requests
+            </h2>
+            <div class="tours-grid" id="guestToursGrid">
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Owner Tours Section -->
+        <div class="tours-section">
+            <h2 class="section-title">
+                <i class="fas fa-home"></i> Incoming Tour Requests
+            </h2>
+            <div class="tours-grid" id="ownerToursGrid">
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Decline Modal -->
+    <div class="modal-overlay" id="declineModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Decline Tour Request</h3>
+                <button class="modal-close" onclick="closeDeclineModal()">×</button>
+            </div>
+            <p>Please provide a reason for declining this tour request. The guest will be notified via email.</p>
+            <textarea id="declineReason" placeholder="e.g., The requested date is not available, property is under maintenance, etc." required></textarea>
+            <div class="modal-actions">
+                <button class="modal-btn btn-cancel-modal" onclick="closeDeclineModal()">Cancel</button>
+                <button class="modal-btn btn-submit-decline" id="submitDeclineBtn">Submit Decline</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2025 RoomVerse Portal. All rights reserved.
+    </footer>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5002';
+        let currentUser = null;
+        let currentTourId = null;
+
+        // Firebase Auth
+        if (typeof firebase !== 'undefined') {
+            firebase.auth().onAuthStateChanged(user => {
+                if (user) {
+                    currentUser = user;
+                    document.getElementById('accountBar').style.display = 'flex';
+                    const displayName = user.displayName || user.email.split('@')[0];
+                    document.getElementById('name').textContent = displayName;
+                    document.getElementById('avatar').textContent = displayName[0].toUpperCase();
+                    
+                    // Load tours
+                    loadGuestTourRequests(user.uid);
+                    loadOwnerTourRequests(user.uid);
+                } else {
+                    alert('Please log in to view your tours.');
+                    window.location.href = `signin.html?redirect=${encodeURIComponent(window.location.href)}`;
+                }
+            });
+
+            document.getElementById('signOutBtn')?.addEventListener('click', () => {
+                firebase.auth().signOut().then(() => {
+                    window.location.href = 'index.html';
+                }).catch(error => {
+                    console.error('Sign out error:', error);
+                    alert('Error signing out. Please try again.');
+                });
+            });
+        }
+
+        // Hamburger Menu
+        const navToggle = document.getElementById('navToggle');
+        const navMenu = document.getElementById('navMenu');
+        navToggle?.addEventListener('click', () => {
+            navToggle.classList.toggle('active');
+            navMenu.classList.toggle('active');
+        });
+
+        // User Dropdown
+        const userActionsToggle = document.getElementById('userActionsToggle');
+        const userDropdownMenu = document.getElementById('userDropdownMenu');
+        userActionsToggle?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            userDropdownMenu.classList.toggle('active');
+        });
+        document.addEventListener('click', () => {
+            if (userDropdownMenu?.classList.contains('active')) {
+                userDropdownMenu.classList.remove('active');
+            }
+        });
+
+        // Load Guest Tour Requests
+        async function loadGuestTourRequests(userId) {
+            const grid = document.getElementById('guestToursGrid');
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/tours/guest/${userId}`);
+                if (!response.ok) throw new Error('Failed to fetch your tour requests.');
+                
+                const tours = await response.json();
+                
+                if (!tours || tours.length === 0) {
+                    grid.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-calendar-times"></i>
+                            <p>You haven't requested any tours yet</p>
+                            <p style="font-size: 14px;">Start exploring properties and schedule a tour!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = tours.map(tour => createGuestTourCard(tour)).join('');
+            } catch (error) {
+                console.error('Error loading guest tour requests:', error);
+                grid.innerHTML = `
+                    <div class="empty-state" style="color: #ef4444;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p>Error loading your tour requests</p>
+                        <p style="font-size: 14px;">${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Load Owner Tour Requests
+        async function loadOwnerTourRequests(userId) {
+            const grid = document.getElementById('ownerToursGrid');
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/tours/owner/${userId}`);
+                if (!response.ok) throw new Error('Failed to fetch tour requests for your properties.');
+                
+                const tours = await response.json();
+
+                if (!tours || tours.length === 0) {
+                    grid.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>No incoming tour requests</p>
+                            <p style="font-size: 14px;">You'll see tour requests for your properties here</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = tours.map(tour => createOwnerTourCard(tour)).join('');
+            } catch (error) {
+                console.error('Error loading owner tour requests:', error);
+                grid.innerHTML = `
+                    <div class="empty-state" style="color: #ef4444;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p>Error loading tour requests</p>
+                        <p style="font-size: 14px;">${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Function to remove a card from the view
+        async function removeTourCard(event, buttonElement, tourId) {
+            event.stopPropagation(); // Prevents any other click events on the card
+
+            if (!confirm('Are you sure you want to permanently delete this tour request? This action cannot be undone.')) {
+                return;
+            }
+
+            const card = buttonElement.closest('.tour-card');
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/tours/${tourId}`, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: currentUser.uid }) // Send user ID for verification
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || 'Failed to delete tour request.');
+                }
+
+                // Animate and remove the card on success
+                if (card) {
+                    card.style.opacity = '0';
+                    setTimeout(() => {
+                        card.remove();
+                        // You could add a check here to see if the grid is empty
+                    }, 300);
+                }
+                showMessage('Tour request permanently deleted.', 'success');
+
+            } catch (error) {
+                console.error('Error deleting tour request:', error);
+                showMessage(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Create Guest Tour Card
+        function createGuestTourCard(tour) {
+            const property = tour.propertyDetails;
+            const imageURL = (property?.photoIds && property.photoIds.length > 0)
+                ? `${API_BASE_URL}/api/photos/${property.photoIds[0]}`
+                : 'images/roomverse-default.jpeg';
+
+            const tourDate = new Date(tour.tourDate).toLocaleDateString('en-GB', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+
+            const statusClass = tour.status === 'Confirmed' ? 'status-confirmed' :
+                                tour.status === 'Cancelled' ? 'status-cancelled' :
+                                'status-pending';
+
+            const statusIcon = tour.status === 'Confirmed' ? 'fa-check-circle' :
+                              tour.status === 'Cancelled' ? 'fa-times-circle' :
+                              'fa-clock';
+
+            const cancellationHTML = tour.status === 'Cancelled' && tour.cancellationReason
+                ? `<div class="cancellation-reason">
+                     <strong><i class="fas fa-info-circle"></i> Cancellation Reason:</strong>
+                     ${escapeHTML(tour.cancellationReason)}
+                   </div>`
+                : '';
+
+            return `
+                <div class="tour-card">
+                    ${tour.status !== 'Pending' ? `
+                        <button class="remove-card-btn" onclick="removeTourCard(event, this, '${tour._id}')" title="Delete this tour request">&times;</button>
+                    ` : ''}
+                    <img src="${imageURL}" alt="Property" class="card-image" onerror="this.src='images/roomverse-default.jpeg';">
+                    <div class="card-content">
+                        <span class="status-badge ${statusClass}">
+                            <i class="fas ${statusIcon}"></i> ${tour.status || 'Pending'}
+                        </span>
+                        <div class="property-title">${escapeHTML(property?.title || 'Property Title Unavailable')}</div>
+                        <div class="property-address">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${escapeHTML(property?.address || 'Address not available')}
+                        </div>
+
+                        <div class="tour-info">
+                            <div class="info-row">
+                                <span class="info-label">
+                                    <i class="fas fa-calendar"></i> Tour Date
+                                </span>
+                                <span class="info-value">${tourDate}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">
+                                    <i class="fas fa-paper-plane"></i> Requested
+                                </span>
+                                <span class="info-value">${new Date(tour.createdAt).toLocaleDateString('en-GB')}</span>
+                            </div>
+                        </div>
+
+                        ${cancellationHTML}
+
+                        <div class="action-buttons">
+                            <div class="btn status-indicator ${statusClass}">
+                                <i class="fas ${statusIcon}"></i>
+                                <span>${tour.status}</span>
+                            </div>
+                            ${tour.status === 'Pending' ? `
+                                <button class="btn btn-cancel" onclick="cancelTourRequest('${tour._id}')" title="Cancel this tour request."><i class="fas fa-times"></i> Cancel</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Decline Modal Functions
+        function openDeclineModal(tourId) {
+            currentTourId = tourId;
+            document.getElementById('declineModal').classList.add('visible');
+            document.getElementById('declineReason').value = '';
+            document.getElementById('declineReason').focus();
+        }
+
+        function closeDeclineModal() {
+            document.getElementById('declineModal').classList.remove('visible');
+            currentTourId = null;
+            document.getElementById('declineReason').value = '';
+        }
+
+        document.getElementById('submitDeclineBtn').addEventListener('click', async () => {
+            const reason = document.getElementById('declineReason').value.trim();
+            if (!reason) {
+                alert('Please provide a reason for declining the tour request.');
+                return;
+            }
+            await updateTourStatus(currentTourId, 'Cancelled', reason);
+            closeDeclineModal();
+        });
+
+        // Close modal on outside click
+        document.getElementById('declineModal').addEventListener('click', (e) => {
+            if (e.target.id === 'declineModal') {
+                closeDeclineModal();
+            }
+        });
+
+        // Confirm Tour
+        async function confirmTour(tourId) {
+            if (!confirm('Are you sure you want to accept this tour request? The guest will be notified via email.')) {
+                return;
+            }
+            await updateTourStatus(tourId, 'Confirmed');
+        }
+
+        // Update Tour Status
+        async function updateTourStatus(tourId, newStatus, reason = null) {
+            const submitBtn = document.getElementById('submitDeclineBtn');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Processing...';
+            }
+
+            try {
+                const body = { status: newStatus };
+                if (reason) {
+                    body.reason = reason;
+                }
+
+                const response = await fetch(`${API_BASE_URL}/api/tours/${tourId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || 'Failed to update tour status.');
+                }
+
+                const actionText = newStatus === 'Confirmed' ? 'accepted' : 'declined';
+                showMessage(`Tour request successfully ${actionText}!`, 'success');
+                
+                // Reload tours
+                if (currentUser) {
+                    loadOwnerTourRequests(currentUser.uid);
+                    loadGuestTourRequests(currentUser.uid);
+                }
+
+            } catch (error) {
+                console.error('Error updating tour status:', error);
+                showMessage(`Failed to update tour status: ${error.message}`, 'error');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Decline';
+                }
+            }
+        }
+
+        // Cancel Tour Request (Guest)
+        async function cancelTourRequest(tourId) {
+            if (!confirm('Are you sure you want to cancel this tour request?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/tours/${tourId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        status: 'Cancelled', 
+                        reason: 'Cancelled by guest.' 
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || 'Failed to cancel tour request.');
+                }
+
+                showMessage('Tour request has been cancelled successfully.', 'success');
+                
+                // Reload guest tours
+                if (currentUser) {
+                    loadGuestTourRequests(currentUser.uid);
+                }
+
+            } catch (error) {
+                console.error('Error cancelling tour request:', error);
+                showMessage(`Failed to cancel request: ${error.message}`, 'error');
+            }
+        }
+
+        // Show Message
+        function showMessage(message, type) {
+            const container = document.getElementById('messageContainer');
+            const alertClass = type === 'success' ? 'message-success' : 'message-error';
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            
+            container.innerHTML = `
+                <div class="message-alert ${alertClass}">
+                    <i class="fas ${icon}"></i> ${escapeHTML(message)}
+                </div>
+            `;
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+
+            // Scroll to top to show message
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Escape HTML
+        function escapeHTML(unsafe) {
+            if (typeof unsafe !== 'string') return unsafe || '';
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+        
+        // Create Owner Tour Card
+        function createOwnerTourCard(tour) {
+            const property = tour.propertyDetails;
+            // The aggregation pipeline in tours.js already provides propertyDetails
+            if (!property) {
+                // If for some reason the property was deleted but the tour request remains
+                return `
+                    <div class="tour-card">
+                        <div class="card-content">
+                            <span class="status-badge status-cancelled">Orphaned Request</span>
+                            <div class="property-title">Property Not Found</div>
+                            <p>This tour request is for a property that may have been deleted.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const imageURL = (property.photoIds && property.photoIds.length > 0)
+                ? `${API_BASE_URL}/api/photos/${property.photoIds[0]}`
+                : 'images/roomverse-default.jpeg';
+
+            const tourDate = new Date(tour.tourDate).toLocaleDateString('en-GB', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+
+            const statusClass = tour.status === 'Confirmed' ? 'status-confirmed' :
+                                tour.status === 'Cancelled' ? 'status-cancelled' :
+                                'status-pending';
+
+            const statusIcon = tour.status === 'Confirmed' ? 'fa-check-circle' :
+                              tour.status === 'Cancelled' ? 'fa-times-circle' :
+                              'fa-clock';
+
+            return `
+                <div class="tour-card">
+                    ${tour.status !== 'Pending' ? `
+                        <button class="remove-card-btn" onclick="removeTourCard(event, this, '${tour._id}')" title="Delete this tour request">&times;</button>
+                    ` : ''}
+                    <img src="${imageURL}" alt="Property" class="card-image" onerror="this.src='images/roomverse-default.jpeg';">
+                    <div class="card-content">
+                        <span class="status-badge ${statusClass}">
+                            <i class="fas ${statusIcon}"></i> ${tour.status || 'Pending'}
+                        </span>
+                        <div class="property-title">${escapeHTML(property.title)}</div>
+                        <div class="property-address">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${escapeHTML(property.address)}
+                        </div>
+
+                        <div class="tour-info">
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-calendar"></i> Requested Date</span>
+                                <span class="info-value">${tourDate}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label"><i class="fas fa-paper-plane"></i> Received</span>
+                                <span class="info-value">${new Date(tour.createdAt).toLocaleDateString('en-GB')}</span>
+                            </div>
+                        </div>
+
+                        <div class="guest-details">
+                            <h4><i class="fas fa-user-circle"></i> Guest Information</h4>
+                            <div class="guest-info"><i class="fas fa-user"></i> <strong>${escapeHTML(tour.guestName)}</strong></div>
+                            <div class="guest-info"><i class="fas fa-envelope"></i> <span>${escapeHTML(tour.guestEmail)}</span></div>
+                            <div class="guest-info"><i class="fas fa-phone"></i> <span>${escapeHTML(tour.guestPhone)}</span></div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="btn btn-confirm" onclick="confirmTour('${tour._id}')" ${tour.status !== 'Pending' ? 'disabled' : ''}><i class="fas fa-check"></i> Accept</button>
+                            <button class="btn btn-decline" onclick="openDeclineModal('${tour._id}')" ${tour.status !== 'Pending' ? 'disabled' : ''}><i class="fas fa-times"></i> Decline</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // ESC key to close modal
+            if (e.key === 'Escape' && document.getElementById('declineModal').classList.contains('visible')) {
+                closeDeclineModal();
+            }
+        });
+    </script>
+</body>
+</html>
+
+        

@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EMI Calculator - RoomVerse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: rgba(255, 122, 0, 0.1);
+      border-radius: 50%;
+      top: -200px;
+      right: -200px;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    body::after {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 50%;
+      bottom: -150px;
+      left: -150px;
+      animation: float 6s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-30px) rotate(180deg); }
+    }
+
+    .calculator-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 30px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+      max-width: 1200px;
+      width: 100%;
+      padding: 50px;
+      position: relative;
+      z-index: 1;
+      animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      font-size: 42px;
+      font-weight: 700;
+      background: linear-gradient(45deg, #ff7a00, #e66c00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      color: #666;
+      font-size: 16px;
+    }
+
+    .calculator-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 30px;
+    }
+
+    .input-section {
+      background: #f8f9fa;
+      padding: 35px;
+      border-radius: 20px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .input-group {
+      margin-bottom: 30px;
+    }
+
+    .input-group label {
+      display: block;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border-radius: 12px;
+      padding: 15px 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    .input-wrapper:focus-within {
+      box-shadow: 0 4px 20px rgba(255, 122, 0, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .input-wrapper input {
+      border: none;
+      outline: none;
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      width: 100%;
+      background: transparent;
+    }
+
+    .input-wrapper .currency {
+      font-size: 18px;
+      font-weight: 600;
+      color: #ff7a00;
+      margin-right: 10px;
+    }
+
+    .input-wrapper .suffix {
+      font-size: 14px;
+      color: #999;
+      margin-left: 10px;
+    }
+
+    .range-slider {
+      margin-top: 15px;
+    }
+
+    .range-slider input[type="range"] {
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      background: linear-gradient(to right, #ff7a00 0%, #ff7a00 50%, #e0e0e0 50%, #e0e0e0 100%);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .range-slider input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ff7a00;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(255, 122, 0, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .range-slider input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .range-slider input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ff7a00;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(255, 122, 0, 0.4);
+      border: none;
+    }
+
+    .range-values {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #999;
+    }
+
+    .calculate-btn {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(45deg, #ff7a00, #e66c00);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 20px;
+      box-shadow: 0 10px 30px rgba(255, 122, 0, 0.3);
+    }
+
+    .calculate-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(255, 122, 0, 0.4);
+    }
+
+    .calculate-btn:active {
+      transform: translateY(-1px);
+    }
+
+    .results-section {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 35px;
+      border-radius: 20px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .results-section::before {
+      content: '';
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      top: -100px;
+      right: -100px;
+    }
+
+    .emi-display {
+      text-align: center;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      margin-bottom: 30px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      z-index: 1;
+    }
+
+    .emi-display h3 {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 10px;
+      opacity: 0.9;
+    }
+
+    .emi-amount {
+      font-size: 52px;
+      font-weight: 700;
+      margin: 10px 0;
+      text-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .emi-subtext {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .breakdown {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .breakdown-item {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .breakdown-item:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-3px);
+    }
+
+    .breakdown-item h4 {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      opacity: 0.9;
+    }
+
+    .breakdown-item .value {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .chart-container {
+      margin-top: 30px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 25px;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      z-index: 1;
+    }
+
+    .chart-container h4 {
+      margin-bottom: 20px;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    .pie-chart {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 20px 0;
+    }
+
+    .pie {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: conic-gradient(
+        #ff7a00 0deg,
+        #ff7a00 var(--principal-deg),
+        #ffd700 var(--principal-deg),
+        #ffd700 360deg
+      );
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+
+    .pie::after {
+      content: '';
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-top: 20px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .legend-color {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+    }
+
+    .legend-color.principal {
+      background: #ff7a00;
+    }
+
+    .legend-color.interest {
+      background: #ffd700;
+    }
+
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #ff7a00;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      position: absolute;
+      top: 30px;
+      left: 30px;
+    }
+
+    .home-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    @media (max-width: 992px) {
+      .calculator-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .calculator-container {
+        padding: 30px 20px;
+      }
+
+      .header h1 {
+        font-size: 32px;
+      }
+
+      .emi-amount {
+        font-size: 42px;
+      }
+
+      .home-link {
+        position: static;
+        margin-bottom: 20px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .breakdown {
+        grid-template-columns: 1fr;
+      }
+
+      .emi-amount {
+        font-size: 36px;
+      }
+
+      .pie {
+        width: 150px;
+        height: 150px;
+      }
+
+      .pie::after {
+        width: 90px;
+        height: 90px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="home-link">
+    <i class="fas fa-home"></i>
+    Back to Home
+  </a>
+
+  <div class="calculator-container">
+    <div class="header">
+      <h1><i class="fas fa-calculator"></i> EMI Calculator</h1>
+      <p>Calculate your monthly installments for home loans with ease</p>
+    </div>
+
+    <div class="calculator-grid">
+      <div class="input-section">
+        <div class="input-group">
+          <label><i class="fas fa-rupee-sign"></i> Loan Amount</label>
+          <div class="input-wrapper">
+            <span class="currency">₹</span>
+            <input type="number" id="loanAmount" value="5000000" min="100000" max="100000000" step="100000">
+          </div>
+          <div class="range-slider">
+            <input type="range" id="loanAmountRange" min="100000" max="100000000" step="100000" value="5000000">
+            <div class="range-values">
+              <span>₹1L</span>
+              <span>₹1Cr</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label><i class="fas fa-percent"></i> Interest Rate (per annum)</label>
+          <div class="input-wrapper">
+            <input type="number" id="interestRate" value="8.5" min="1" max="30" step="0.1">
+            <span class="suffix">%</span>
+          </div>
+          <div class="range-slider">
+            <input type="range" id="interestRateRange" min="1" max="30" step="0.1" value="8.5">
+            <div class="range-values">
+              <span>1%</span>
+              <span>30%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label><i class="fas fa-calendar-alt"></i> Loan Tenure</label>
+          <div class="input-wrapper">
+            <input type="number" id="loanTenure" value="20" min="1" max="30" step="1">
+            <span class="suffix">Years</span>
+          </div>
+          <div class="range-slider">
+            <input type="range" id="loanTenureRange" min="1" max="30" step="1" value="20">
+            <div class="range-values">
+              <span>1 Year</span>
+              <span>30 Years</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="calculate-btn" onclick="calculateEMI()">
+          <i class="fas fa-calculator"></i> Calculate EMI
+        </button>
+      </div>
+
+      <div class="results-section">
+        <div class="emi-display">
+          <h3>Monthly EMI</h3>
+          <div class="emi-amount" id="emiAmount">₹42,409</div>
+          <p class="emi-subtext">Pay this amount every month</p>
+        </div>
+
+        <div class="breakdown">
+          <div class="breakdown-item">
+            <h4><i class="fas fa-money-bill-wave"></i> Total Amount</h4>
+            <div class="value" id="totalAmount">₹1,01,78,160</div>
+          </div>
+          <div class="breakdown-item">
+            <h4><i class="fas fa-chart-line"></i> Total Interest</h4>
+            <div class="value" id="totalInterest">₹51,78,160</div>
+          </div>
+          <div class="breakdown-item">
+            <h4><i class="fas fa-hand-holding-usd"></i> Principal Amount</h4>
+            <div class="value" id="principalDisplay">₹50,00,000</div>
+          </div>
+          <div class="breakdown-item">
+            <h4><i class="fas fa-percentage"></i> Interest Rate</h4>
+            <div class="value" id="rateDisplay">8.5%</div>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <h4><i class="fas fa-chart-pie"></i> Payment Breakdown</h4>
+          <div class="pie-chart">
+            <div class="pie" id="pieChart"></div>
+          </div>
+          <div class="legend">
+            <div class="legend-item">
+              <div class="legend-color principal"></div>
+              <span>Principal</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color interest"></div>
+              <span>Interest</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function syncInputs() {
+      const loanAmount = document.getElementById('loanAmount');
+      const loanAmountRange = document.getElementById('loanAmountRange');
+      const interestRate = document.getElementById('interestRate');
+      const interestRateRange = document.getElementById('interestRateRange');
+      const loanTenure = document.getElementById('loanTenure');
+      const loanTenureRange = document.getElementById('loanTenureRange');
+
+      loanAmount.addEventListener('input', (e) => {
+        loanAmountRange.value = e.target.value;
+        updateRangeBackground(loanAmountRange);
+        calculateEMI();
+      });
+
+      loanAmountRange.addEventListener('input', (e) => {
+        loanAmount.value = e.target.value;
+        updateRangeBackground(e.target);
+        calculateEMI();
+      });
+
+      interestRate.addEventListener('input', (e) => {
+        interestRateRange.value = e.target.value;
+        updateRangeBackground(interestRateRange);
+        calculateEMI();
+      });
+
+      interestRateRange.addEventListener('input', (e) => {
+        interestRate.value = e.target.value;
+        updateRangeBackground(e.target);
+        calculateEMI();
+      });
+
+      loanTenure.addEventListener('input', (e) => {
+        loanTenureRange.value = e.target.value;
+        updateRangeBackground(loanTenureRange);
+        calculateEMI();
+      });
+
+      loanTenureRange.addEventListener('input', (e) => {
+        loanTenure.value = e.target.value;
+        updateRangeBackground(e.target);
+        calculateEMI();
+      });
+
+      updateRangeBackground(loanAmountRange);
+      updateRangeBackground(interestRateRange);
+      updateRangeBackground(loanTenureRange);
+    }
+
+    function updateRangeBackground(rangeInput) {
+      const min = rangeInput.min;
+      const max = rangeInput.max;
+      const val = rangeInput.value;
+      const percentage = ((val - min) / (max - min)) * 100;
+      rangeInput.style.background = `linear-gradient(to right, #ff7a00 0%, #ff7a00 ${percentage}%, #e0e0e0 ${percentage}%, #e0e0e0 100%)`;
+    }
+
+    function calculateEMI() {
+      const principal = parseFloat(document.getElementById('loanAmount').value);
+      const rate = parseFloat(document.getElementById('interestRate').value) / 12 / 100;
+      const time = parseFloat(document.getElementById('loanTenure').value) * 12;
+
+      if (!principal || !rate || !time) return;
+
+      const emi = (principal * rate * Math.pow(1 + rate, time)) / (Math.pow(1 + rate, time) - 1);
+      const totalAmount = emi * time;
+      const totalInterest = totalAmount - principal;
+
+      document.getElementById('emiAmount').textContent = `₹${Math.round(emi).toLocaleString('en-IN')}`;
+      document.getElementById('totalAmount').textContent = `₹${Math.round(totalAmount).toLocaleString('en-IN')}`;
+      document.getElementById('totalInterest').textContent = `₹${Math.round(totalInterest).toLocaleString('en-IN')}`;
+      document.getElementById('principalDisplay').textContent = `₹${principal.toLocaleString('en-IN')}`;
+      document.getElementById('rateDisplay').textContent = `${document.getElementById('interestRate').value}%`;
+
+      const principalPercentage = (principal / totalAmount) * 100;
+      const principalDeg = (principalPercentage / 100) * 360;
+      document.getElementById('pieChart').style.setProperty('--principal-deg', `${principalDeg}deg`);
+    }
+
+    syncInputs();
+    calculateEMI();
+  </script>
+</body>
+</html>

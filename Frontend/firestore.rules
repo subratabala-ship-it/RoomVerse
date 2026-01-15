@@ -1,0 +1,14 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Rules for the 'properties' collection
+    match /properties/{propertyId} {
+      // Allow anyone to read (view) properties. This is needed for your results page.
+      allow read: if true;
+
+      // Allow only authenticated (signed-in) users to create new properties.
+      allow create: if request.auth != null;
+    }
+  }
+}

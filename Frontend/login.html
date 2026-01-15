@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>RoomVerse | Create Account</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      background: #0f0f0f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Animated Background */
+    .bg-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .gradient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.6;
+      animation: float 20s ease-in-out infinite;
+    }
+
+    .orb1 {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, #ff6b6b, #ee5a6f);
+      top: -200px;
+      left: -100px;
+      animation-delay: 0s;
+    }
+
+    .orb2 {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, #4ecdc4, #44a08d);
+      bottom: -150px;
+      right: -100px;
+      animation-delay: 5s;
+    }
+
+    .orb3 {
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, #f7b731, #f39c12);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: 10s;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translate(0, 0) scale(1);
+      }
+      33% {
+        transform: translate(100px, -50px) scale(1.1);
+      }
+      66% {
+        transform: translate(-50px, 100px) scale(0.9);
+      }
+    }
+
+    /* Main Container */
+    .signup-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 950px;
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(30px);
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-inner {
+      padding: 3rem;
+    }
+
+    /* Header Section */
+    .header-section {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .logo-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding: 0.8rem 2rem;
+      background: linear-gradient(135deg, #ff6b6b, #f39c12);
+      border-radius: 50px;
+      box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+    }
+
+    .logo-brand i {
+      font-size: 2rem;
+      color: white;
+    }
+
+    .logo-brand span {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .header-section h2 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #fff, #f0f0f0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-section p {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 1.1rem;
+    }
+
+    .header-section p a {
+      color: #ff6b6b;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .header-section p a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #ff6b6b;
+      transition: width 0.3s ease;
+    }
+
+    .header-section p a:hover::after {
+      width: 100%;
+    }
+
+    /* Form Layout */
+    .form-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 0;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.6rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.95rem;
+      letter-spacing: 0.3px;
+    }
+
+    .input-group {
+      position: relative;
+    }
+
+    input {
+      width: 100%;
+      padding: 1rem 1rem 1rem 3.2rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      color: white;
+      font-size: 1rem;
+      font-family: 'Poppins', sans-serif;
+      transition: all 0.3s ease;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: #ff6b6b;
+      box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.1);
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 1.1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+
+    input:focus ~ .input-icon {
+      color: #ff6b6b;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 1.1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      z-index: 2;
+    }
+
+    .password-toggle:hover {
+      color: #ff6b6b;
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    /* Submit Button */
+    .submit-btn {
+      width: 100%;
+      padding: 1.2rem;
+      background: linear-gradient(135deg, #ff6b6b, #f39c12);
+      color: white;
+      border: none;
+      border-radius: 15px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 15px 40px rgba(255, 107, 107, 0.4);
+      margin-top: 2rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.6s ease;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 50px rgba(255, 107, 107, 0.5);
+    }
+
+    .submit-btn:hover::before {
+      left: 100%;
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 2.5rem 0 2rem;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.2), transparent);
+    }
+
+    .divider span {
+      padding: 0 1.5rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    /* Google Button */
+    .google-btn {
+      width: 100%;
+      padding: 1.1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .google-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .google-btn i {
+      font-size: 1.4rem;
+    }
+
+    /* Terms */
+    .terms {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.5);
+      line-height: 1.6;
+    }
+
+    .terms a {
+      color: #ff6b6b;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .terms a:hover {
+      color: #f39c12;
+    }
+
+    /* Features Grid */
+    .features-grid {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 2rem 0 1rem;
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .feature-card {
+      text-align: center;
+      padding: 1rem;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateY(-5px);
+    }
+
+    .feature-card i {
+      font-size: 2rem;
+      color: #ff6b6b;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-card span {
+      display: block;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    /* Loading State */
+    .submit-btn.loading {
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .submit-btn.loading::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    @keyframes spin {
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .card-inner {
+        padding: 2rem 1.5rem;
+      }
+
+      .form-content {
+        grid-template-columns: 1fr;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+      }
+
+      .header-section h2 {
+        font-size: 2.2rem;
+      }
+
+      .logo-brand span {
+        font-size: 1.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 1rem 0.5rem;
+      }
+
+      .signup-container {
+        border-radius: 20px;
+      }
+
+      .card-inner {
+        padding: 1.5rem 1rem;
+      }
+
+      .header-section h2 {
+        font-size: 1.8rem;
+      }
+
+      input {
+        padding: 0.9rem 0.9rem 0.9rem 2.8rem;
+      }
+    }
+  </style>
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="bg-animation">
+    <div class="gradient-orb orb1"></div>
+    <div class="gradient-orb orb2"></div>
+    <div class="gradient-orb orb3"></div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="signup-container">
+    <div class="card-inner">
+      <!-- Header -->
+      <div class="header-section">
+        <div class="logo-brand">
+          <i class="fas fa-home"></i>
+          <span>RoomVerse</span>
+        </div>
+        <h2>Join RoomVerse Today</h2>
+        <p>Already have an account? <a href="signin.html">Sign in here</a></p>
+      </div>
+
+      <!-- Form -->
+      <form id="signup">
+        <div class="form-content">
+          <div class="form-group">
+            <label>First Name *</label>
+            <div class="input-group">
+              <input type="text" name="firstName" placeholder="Subh" required>
+              <i class="fas fa-user input-icon"></i>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Last Name *</label>
+            <div class="input-group">
+              <input type="text" name="lastName" placeholder="Sen" required>
+              <i class="fas fa-user input-icon"></i>
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Middle Name (Optional)</label>
+            <div class="input-group">
+              <input type="text" name="middleName" placeholder="Optional">
+              <i class="fas fa-user input-icon"></i>
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Email Address *</label>
+            <div class="input-group">
+              <input type="email" name="email" placeholder="your@email.com" required>
+              <i class="fas fa-envelope input-icon"></i>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Password *</label>
+            <div class="input-group">
+              <input type="password" name="password" id="password" placeholder="Min 6 characters" minlength="6" required>
+              <i class="fas fa-lock input-icon"></i>
+              <button type="button" class="password-toggle" id="togglePassword">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Confirm Password *</label>
+            <div class="input-group">
+              <input type="password" name="confirmPassword" id="confirmPassword" placeholder="Repeat password" required>
+              <i class="fas fa-lock input-icon"></i>
+              <button type="button" class="password-toggle" id="toggleConfirmPassword">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Features -->
+          <div class="features-grid">
+            <div class="feature-card">
+              <i class="fas fa-building"></i>
+              <span>Easy to use</span>
+            </div>
+            <div class="feature-card">
+              <i class="fas fa-shield-check"></i>
+              <span>Verified & Secure</span>
+            </div>
+            <div class="feature-card">
+              <i class="fas fa-bolt"></i>
+              <span>Instant Booking</span>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn">Create My Account</button>
+        </div>
+
+        <div class="divider">
+          <span>Or continue with</span>
+        </div>
+
+        <button type="button" class="google-btn" id="googleSignup">
+          <i class="fab fa-google"></i>
+          Sign up with Google
+        </button>
+
+        <div class="terms">
+          By creating an account, you agree to our<br>
+          <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Google Sign Up ONLY - Simple and Easy
+    document.getElementById('googleSignup').addEventListener('click', () => {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      
+      auth.signInWithPopup(provider)
+        .then((result) => {
+          // Successfully signed up with Google
+          console.log('User signed up:', result.user);
+          alert('Account created successfully! Redirecting to homepage...');
+          window.location.href = 'index.html';
+        })
+        .catch((error) => {
+          // Handle errors
+          console.error("Google sign-up error:", error);
+          alert(`Error: ${error.message}`);
+        });
+    });
+
+    // Email & Password Sign Up
+    document.getElementById('signup').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const form = e.target;
+      const firstName = form.firstName.value;
+      const lastName = form.lastName.value;
+      const email = form.email.value;
+      const password = form.password.value;
+      const confirmPassword = form.confirmPassword.value;
+      const submitBtn = form.querySelector('.submit-btn');
+
+      if (password !== confirmPassword) {
+        alert("Passwords do not match!");
+        return;
+      }
+
+      submitBtn.classList.add('loading');
+      submitBtn.disabled = true;
+
+      auth.createUserWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+          // Signed in 
+          const user = userCredential.user;
+          console.log('User created:', user);
+          alert('Account created successfully! Redirecting to homepage...');
+          window.location.href = 'index.html';
+        })
+        .catch((error) => {
+          console.error("Sign-up error:", error);
+          alert(`Error: ${error.message}`);
+        })
+        .finally(() => {
+          submitBtn.classList.remove('loading');
+          submitBtn.disabled = false;
+        });
+    });
+
+    // Password visibility toggles (keep for UI consistency)
+    document.getElementById('togglePassword').addEventListener('click', function() {
+      const passwordInput = document.getElementById('password');
+      const icon = this.querySelector('i');
+      
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+      } else {
+        passwordInput.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+      }
+    });
+
+    document.getElementById('toggleConfirmPassword').addEventListener('click', function() {
+      const confirmPasswordInput = document.getElementById('confirmPassword');
+      const icon = this.querySelector('i');
+      
+      if (confirmPasswordInput.type === 'password') {
+        confirmPasswordInput.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+      } else {
+        confirmPasswordInput.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+      }
+    });
+  </script>
+</body>
+</html>

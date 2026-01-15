@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Real-Estate Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="style.css"/>
+  
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+<style>
+  
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  
+  .navbar {
+    font-family: 'Ubuntu', sans-serif;
+  }
+ 
+  .nav-links a {
+    transition: color 0.3s ease;
+  }
+  .nav-links a:not(.post-btn):hover {
+    color: #ff7a00; 
+  }
+
+  
+  .sign-out-btn {
+    color: #dc2626 !important; 
+  }
+
+  .dropdown-item {
+    font-family: 'Ubuntu', sans-serif;
+  }
+
+  @media (max-width: 768px) {
+    .motivate {
+      font-size: 2.5rem; 
+    }
+    .discover {
+      font-size: 1.2rem; 
+    }
+  }
+
+  @media (max-width: 480px) {
+    .motivate {
+      font-size: 2rem; 
+    }
+    .discover {
+      font-size: 1rem; 
+    }
+  }
+
+  
+  .hero-text-content {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    text-align: center;
+    z-index: 2;
+  }
+
+</style>
+
+</head>
+
+<body>
+  
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <div class="logo-group">
+        <img src="images/roomverse-logo.jpg" alt="Logo" class="logo">
+        <strong class="logo-text">RoomVerse</strong>
+      </div>
+      
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span class="hamburger"></span>
+      </button>
+      
+      <div class="nav-menu" id="navMenu">
+        <ul class="nav-links">
+          <li><a href="about-us.html">Aboutus</a></li>
+          <li><a href="#feedback-section">Feedback</a></li>
+          <li><a href="#contact-section">Contactus</a></li>
+          <li><a href="login.html">Sign-up</a></li>
+          <li><a href="signin.html">Signin</a></li>
+          <li><a href="post-property1.html" class="post-btn">Post Property</a></li>
+        </ul>
+        <div class="account-bar" id="accountBar" style="display:none;">
+          <div class="user-actions-container">
+            <button class="user-actions-group" title="Account menu" id="userActionsToggle">
+              <span class="my-properties-btn"><i class="fas fa-bars"></i></span>
+              <div class="account-avatar" id="avatar"></div>
+            </button>
+            <div class="user-dropdown-menu" id="userDropdownMenu">
+              <div class="dropdown-header"><div class="account-name" id="name"></div></div>
+              <a href="Dashboard.html" class="dropdown-item">My Properties</a>
+              <a href="view-tours.html" class="dropdown-item">View Tours</a>
+              <a href="booking-status.html" class="dropdown-item">Booking Status</a>
+              <div class="dropdown-divider"></div>
+              <button id="signOutBtn" class="dropdown-item sign-out-btn">Sign Out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</nav>
+  <section class="hero">
+    <div class="banner">
+      <div class="slide-track">
+        <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=1600&q=80" alt="">
+        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80" alt="">
+        <img src="https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=1600&q=80" alt="">
+        <img src="https://images.unsplash.com/photo-1600607686527-6fb886090705?auto=format&fit=crop&w=1600&q=80" alt="">
+       
+        <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=1600&q=80" alt="">
+      </div>
+    </div>
+
+    <!-- Container for hero text to prevent overlapping -->
+    <div class="hero-text-content">
+      <div class="motivate">Find Your Dream Home Today</div>
+
+    </div>
+
+    <form class="search-bar" id="searchForm">
+      <span class="loc-icon">📍</span>
+      <input type="text" id="placeInput" placeholder="Searching for places…" required/>
+      <button type="submit">Search</button>
+    </form>
+  </section>
+
+<section class="popular-cities">
+  <h2>Popular Cities</h2>
+  <p class="sub-heading">Discover houses and apartments for rent in our most popular Indian locations.</p>
+
+  <div class="city-grid">
+    <a href="result.html?q=Delhi"   class="city-card">
+      <img src="images/roomverse-pune.jpeg" alt="Delhi">
+      <div class="city-info">
+        <strong>Delhi</strong>
+      
+      </div>
+    </a>
+
+    <a href="result.html?q=Mumbai"  class="city-card">
+      <img src="images/roomverse-mumbai.jpeg" alt="Mumbai">
+      <div class="city-info">
+        <strong>Mumbai</strong>
+      </div>
+    </a>
+
+    <a href="result.html?q=Bengaluru" class="city-card">
+      <img src="images/roomverse-bengluru.jpeg" alt="Bengaluru">
+      <div class="city-info">
+        <strong>Bengaluru</strong>
+      </div>
+    </a>
+
+    <a href="result.html?q=Hyderabad" class="city-card">
+      <img src="images/roomverse-hydrabadh.jpeg" alt="Hyderabad">
+      <div class="city-info">
+        <strong>Hyderabad</strong>
+      </div>
+    </a>
+
+    <a href="result.html?q=Chennai" class="city-card">
+      <img src="images/roomverse-chennai.jpeg" alt="Chennai">
+      <div class="city-info">
+        <strong>Chennai</strong>
+      </div>
+    </a>
+
+    <a href="result.html?q=Kolkata" class="city-card">
+      <img src="images/roomverse-kolkata.jpeg" alt="Kolkata">
+      <div class="city-info">
+        <strong>Kolkata</strong>
+      </div>
+    </a>
+
+     <a href="result.html?q=Pune" class="city-card">
+      <img src="images/roomverse-pune.jpeg" alt="pune">
+      <div class="city-info">
+        <strong>Pune</strong>
+      </div>
+    </a>
+
+    <a href="result.html?q=Ahmedabad" class="city-card">
+      <img src="images/roomverse-amhadabadh.jpeg" alt="Ahmedabad">
+      <div class="city-info">
+        <strong>Ahmedabad</strong>
+      </div>
+    </a>
+
+    <a href="result.html?q=Jaipur"  class="city-card">
+      <img src="images/roomverse-jaypure.jpeg" alt="Jaipur">
+      <div class="city-info">
+        <strong>Jaipur</strong>
+      </div>
+    </a>
+
+    <a href="result.html?q=Lucknow" class="city-card">
+      <img src="images/roomverse-lukhnow.jpeg" alt="Lucknow">
+      <div class="city-info">
+        <strong>Lucknow</strong>
+      </div>
+    </a>
+  </div>
+</section>
+
+<section class="features">
+ 
+  <div class="feature-row">
+    <div class="feature-text">
+      <h2>Renting made easy</h2>
+      <p>Helping millions of renters navigate the rental market with confidence.</p>
+      <ul>
+        <li><strong>Comprehensive listings</strong><br>Browse and apply to over 1 million listings with long- or short-term leases throughout the U.S. and Canada.</li>
+      </ul>
+    </div>
+    <div class="feature-img">
+      <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=800&q=60" alt="Renting">
+    </div>
+  </div>
+
+  
+  <div class="feature-row reverse">
+    <div class="feature-text">
+      <h2>Smart tools & insights</h2>
+      <p>City guides, affordability calculators, and up-to-date market trends—everything you need to choose confidently.</p>
+    </div>
+    <div class="feature-img">
+      <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=60" alt="Resources">
+    </div>
+  </div>
+
+  
+  <div class="feature-row">
+    <div class="feature-text">
+      <h2>Verified & secure</h2>
+      <p>Every listing is vetted for accuracy so you can rent with total peace of mind.</p>
+    </div>
+    <div class="feature-img">
+      <img src="https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=800&q=60" alt="Security">
+    </div>
+  </div>
+</section>
+  <script>
+ 
+    firebase.auth().onAuthStateChanged(user => {
+      const accountBar = document.getElementById('accountBar');
+      const navLinks = document.querySelector('.nav-links');
+      if (user) {
+        accountBar.style.display = 'flex';
+        document.getElementById('name').textContent = user.displayName || user.email.split('@')[0];
+        document.getElementById('avatar').textContent = (user.displayName || user.email)[0].toUpperCase();
+        navLinks.querySelectorAll('li:nth-child(4), li:nth-child(5)').forEach(li => li.style.display = 'none');
+      } else {
+        accountBar.style.display = 'none';
+        navLinks.querySelectorAll('li:nth-child(4), li:nth-child(5)').forEach(li => li.style.display = 'list-item');
+      }
+    });
+
+    
+    document.getElementById('navToggle')?.addEventListener('click', function() {
+        this.classList.toggle('active');
+        document.getElementById('navMenu')?.classList.toggle('active');
+    });
+
+    
+    document.getElementById('userActionsToggle')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('userDropdownMenu')?.classList.toggle('active');
+    });
+    document.addEventListener('click', () => document.getElementById('userDropdownMenu')?.classList.remove('active'));
+
+    
+    document.getElementById('searchForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const query = document.getElementById('placeInput').value.trim();
+      if (query) {
+        window.location.href = `result.html?q=${encodeURIComponent(query)}`;
+      }
+    });
+
+    
+    document.getElementById('signOutBtn')?.addEventListener('click', () => {
+      firebase.auth().signOut().then(() => window.location.href = 'index.html');
+    });
+  </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f4f7fb;
+            min-height: 100vh;
+            padding-bottom: 0;
+        }
+        
+        .page-content {
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 18px;
+        }
+
+        
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+        
+        .footer-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 60px 20px 0;
+        }
+        
+        
+        .newsletter-section {
+            background: rgba(255, 122, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 122, 0, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 50px;
+            text-align: center;
+        }
+        
+        .newsletter-section h3 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(45deg, #ff7a00, #ffb347);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .newsletter-section p {
+            font-size: 16px;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+        
+        .newsletter-form {
+            display: flex;
+            max-width: 500px;
+            margin: 0 auto;
+            gap: 12px;
+        }
+        
+        .newsletter-form input {
+            flex: 1;
+            padding: 16px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .newsletter-form input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .newsletter-form input:focus {
+            border-color: #ff7a00;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .newsletter-btn {
+            padding: 16px 32px;
+            background: linear-gradient(45deg, #ff7a00, #e66c00);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .newsletter-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 122, 0, 0.4);
+        }
+        
+       
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.5fr;
+            gap: 50px;
+            margin-bottom: 50px;
+        }
+        
+      
+        .footer-brand {
+            padding-right: 30px;
+        }
+        
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .footer-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff7a00, #e66c00);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(194, 193, 192, 0.3);
+        }
+        
+        .brand-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+        }
+        
+        .footer-description {
+            font-size: 16px;
+            line-height: 1.7;
+            opacity: 0.8;
+            margin-bottom: 25px;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .social-link {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-decoration: none;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .social-link:hover {
+            background: #ff7a00;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 122, 0, 0.4);
+        }
+        
+        
+        .footer-column h4 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #fff;
+            position: relative;
+        }
+        
+        .footer-column h4::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 30px;
+            height: 3px;
+            background: linear-gradient(45deg, #ff7a00, #e66c00);
+            border-radius: 2px;
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column li {
+            margin-bottom: 12px;
+        }
+        
+        .footer-column a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .footer-column a:hover {
+            color: #ff7a00;
+            transform: translateX(5px);
+        }
+        
+        .footer-column a i {
+            width: 16px;
+            font-size: 14px;
+        }
+        
+     
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .contact-item:hover {
+            background: rgba(255, 122, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .contact-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #ff7a00, #e66c00);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        
+        .contact-text h5 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+        
+        .contact-text p {
+            font-size: 14px;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+        
+        
+        .app-downloads {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .app-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            text-decoration: none;
+            color: #fff;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .app-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .app-icon {
+            font-size: 24px;
+        }
+        
+        .app-text span {
+            display: block;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        
+        .app-text strong {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .copyright {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+        
+        .footer-nav {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .footer-nav a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-nav a:hover {
+            color: #ff7a00;
+        }
+        
+        
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 122, 0, 0.1);
+            z-index: 1;
+        }
+        
+        .shape-1 {
+            width: 200px;
+            height: 200px;
+            top: 10%;
+            right: 5%;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .shape-2 {
+            width: 150px;
+            height: 150px;
+            bottom: 20%;
+            left: 10%;
+            animation: float 8s ease-in-out infinite reverse;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        
+       
+        @media (max-width: 1200px) {
+            .footer-grid {
+                grid-template-columns: 2fr 1fr 1fr 1.5fr;
+                gap: 40px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 40px;
+            }
+            
+            .footer-brand {
+                grid-column: span 2;
+                padding-right: 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .newsletter-form {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .newsletter-btn {
+                align-self: center;
+                padding: 16px 40px;
+            }
+            
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .footer-nav {
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .footer-content {
+                padding: 40px 15px 0;
+            }
+            
+            .newsletter-section {
+                padding: 30px 20px;
+            }
+            
+            .social-links {
+                justify-content: center;
+            }
+            
+            .app-downloads {
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+   
+    
+    <footer class="footer">
+      
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        
+        <div class="footer-content">
+           
+            <div class="newsletter-section" id="feedback-section">
+                <h3>Share Your Feedback</h3>
+                <p>Help us improve RoomVerse. We'd love to hear what you think!</p>
+                <form class="newsletter-form">
+                    <input type="text" placeholder="Write your feedback here..." required>
+                    <button type="submit" class="newsletter-btn">
+                        <i class="fas fa-paper-plane"></i> Submit Feedback
+                    </button>
+                </form>
+            </div>
+            
+            
+            <div class="footer-grid" id="contact-section">
+                
+                <div class="footer-brand">
+                    <div class="brand-header">
+                        <img src="images/roomverse-logo.jpg" alt="Logo" class="logo footer-logo">
+                        <h3 class="brand-name">RoomVerse</h3>
+                    </div>
+                    <p class="footer-description">
+                        Your trusted partner in finding the perfect home. We connect millions of renters with quality properties across India, making home searching simple and secure.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-link" aria-label="Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="Twitter">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="LinkedIn">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                        <a href="#" class="social-link" aria-label="YouTube">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                
+                <div class="footer-column">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="result.html"><i class="fas fa-home"></i> Properties</a></li>
+                        <li><a href="result.html"><i class="fas fa-search"></i> Search Homes</a></li>
+                        <li><a href="post-property1.html"><i class="fas fa-plus-circle"></i> Post Property</a></li>
+                        <li><a href="EMICalculator.html"><i class="fas fa-calculator"></i> EMI Calculator</a></li>
+                        <li><a href="#"><i class="fas fa-chart-line"></i> Market Trends</a></li>
+                        <li><a href="#"><i class="fas fa-info-circle"></i> About Us</a></li>
+                    </ul>
+                </div>
+                
+              
+                <div class="footer-column">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-question-circle"></i> Help Center</a></li>
+                        <li><a href="#"><i class="fas fa-comments"></i> Live Chat</a></li>
+                        <li><a href="#"><i class="fas fa-shield-alt"></i> Safety Tips</a></li>
+                        <li><a href="#"><i class="fas fa-file-alt"></i> Terms of Service</a></li>
+                        <li><a href="#"><i class="fas fa-user-shield"></i> Privacy Policy</a></li>
+                        <li><a href="#"><i class="fas fa-cookie-bite"></i> Cookie Policy</a></li>
+                    </ul>
+                </div>
+                
+                
+                <div class="footer-column">
+                    <h4>Contact Us</h4>
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="contact-text">
+                            <h5>Address</h5>
+                            <p>RoomVerse HQ, Tech Park One<br>Bengaluru, Karnataka<br>India - 560001</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <div class="contact-text">
+                            <h5>Phone</h5>
+                            <p>Office: +91 (80) 4000 1234<br>Support: +91 9835656896</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="contact-text">
+                            <h5>Email</h5>
+                            <p>info@roomverse.com<br>subratabala137@gmail.com</p>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+            
+          
+            <div class="footer-bottom">
+                <p class="copyright">
+                    © 2025 RoomVerse. All rights reserved. 
+                </p>
+                <nav class="footer-nav">
+                    <a href="#">Sitemap</a>
+                    <a href="#">Accessibility</a>
+                    <a href="#">Careers</a>
+                    <a href="#">Press</a>
+                    <a href="#">Investor Relations</a>
+                </nav>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+       
+        document.querySelector('.newsletter-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const form = this;
+            const input = form.querySelector('input[type="text"]');
+            const btn = form.querySelector('.newsletter-btn');
+            const feedback = input.value.trim();
+
+            if (!feedback) return;
+
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('http://localhost:5002/api/feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ feedback: feedback })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Server responded with an error.');
+                }
+
+                
+                btn.innerHTML = '<i class="fas fa-heart"></i> Thank You!';
+                btn.style.background = 'linear-gradient(45deg, #28a745, #20c997)';
+
+            } catch (error) {
+                console.error('Feedback submission failed:', error);
+                btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Failed';
+                btn.style.background = 'linear-gradient(45deg, #dc3545, #c82333)';
+            } finally {
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.style.background = 'linear-gradient(45deg, #ff7a00, #e66c00)';
+                    btn.disabled = false;
+                    form.reset();
+                }, 3000);
+            }
+        });
+        
+        
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+        
+        document.querySelectorAll('a[href^="http"]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (!this.href.includes(window.location.hostname)) {
+                    const icon = this.querySelector('i');
+                    if (icon) {
+                        icon.className = 'fas fa-spinner fa-spin';
+                        setTimeout(() => {
+                            icon.className = icon.getAttribute('data-original-class') || 'fas fa-external-link-alt';
+                        }, 1000);
+                    }
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>

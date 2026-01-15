@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>My Profile - RoomVerse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+
+  <style>
+    .navbar { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; padding: 12px 0; font-family: 'Ubuntu', sans-serif; }
+    .nav-inner { display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+    .logo-group { display: flex; align-items: center; gap: 12px; }
+    .logo { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
+    .logo-text { color: #ff7a00; font-size: 24px; font-weight: 600; }
+    .nav-toggle { display: none; flex-direction: column; cursor: pointer; background: none; border: none; padding: 4px; }
+    .hamburger { width: 25px; height: 3px; background: #333; margin: 3px 0; transition: 0.3s; }
+    .nav-menu { display: flex; align-items: center; gap: 2rem; }
+    .nav-links { display: flex; list-style: none; gap: 2rem; }
+    .nav-links a { color: #333; text-decoration: none; font-weight: 500; transition: color 0.3s; }
+    .nav-links a:hover { color: #ff7a00; }
+    .post-btn { background: #ff7a00; color: white !important; padding: 10px 20px; border-radius: 6px; transition: background 0.3s; }
+    .post-btn:hover { background: #e66a00; }
+    .account-bar { display: flex; align-items: center; }
+    .user-actions-container { position: relative; }
+    .user-actions-group { display: flex; align-items: center; gap: 8px; background: #f8f9fa; border: 1px solid #e8eaed; border-radius: 20px; padding: 6px 12px; cursor: pointer; transition: background 0.2s; }
+    .user-actions-group:hover { background: #e8eaed; }
+    .my-properties-btn { font-size: 18px; }
+    .account-avatar { width: 32px; height: 32px; border-radius: 50%; background: #ff7a00; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; }
+    .user-dropdown-menu { position: absolute; top: 120%; right: 0; background: white; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); min-width: 220px; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s; z-index: 100; }
+    .user-dropdown-menu.active { opacity: 1; visibility: visible; transform: translateY(0); }
+    .dropdown-header { padding: 16px; border-bottom: 1px solid #e5e7eb; }
+    .account-name { font-weight: 600; color: #1f2937; font-size: 15px; }
+    .dropdown-item { display: block; padding: 12px 16px; color: #4b5563; text-decoration: none; transition: background 0.2s; border: none; background: none; width: 100%; text-align: left; cursor: pointer; font-family: 'Ubuntu', sans-serif; font-size: 14px; }
+    .dropdown-item:hover { background: #f3f4f6; }
+    .dropdown-item.active { background: #eff6ff; color: #2563eb; font-weight: 500; }
+    .dropdown-divider { height: 1px; background: #e5e7eb; margin: 8px 0; }
+    .sign-out-btn { color: #dc2626; font-weight: 500; }
+
+    /* Custom styles for the profile page */
+    body { font-family: 'Poppins', sans-serif; background: #f4f7fb; }
+    .container { width: 95%; max-width: 1300px; margin: auto; }
+    .profile-section {
+        padding: 40px 0;
+        min-height: 60vh;
+    }
+    .profile-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    .profile-header h1 {
+        font-size: 36px;
+        font-weight: 700;
+        color: #1e1e1e;
+        margin-bottom: 8px;
+    }
+    .profile-header p {
+        font-size: 18px;
+        color: #555;
+    }
+    .my-properties-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+    .property-management-card {
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .property-management-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+    .card-image-wrapper {
+        position: relative;
+        height: 200px;
+        overflow: hidden;
+    }
+    .card-image-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .property-status-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        color: white;
+        text-transform: uppercase;
+    }
+    .status-booked {
+        background-color: #dc3545; 
+    }
+    .status-available {
+        background-color: #137333; 
+    }
+    .card-content {
+        padding: 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    .card-content h3 {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    .card-content p {
+        font-size: 15px;
+        color: #666;
+        margin-bottom: 4px;
+    }
+    .card-content .price {
+        font-size: 24px;
+        font-weight: 700;
+        color: #ff7a00;
+        margin-top: auto;
+        padding-top: 15px;
+    }
+    .card-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    .action-btn {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    .view-btn {
+        background: #e8eaed;
+        color: #333;
+    }
+    .view-btn:hover {
+        background: #dadce0;
+    }
+    .delete-btn {
+        background: #dc3545;
+        color: white;
+    }
+    .delete-btn:hover {
+        background: #c82333;
+    }
+    .info-message {
+      text-align: center;
+      padding: 50px 20px;
+      color: #666;
+      font-style: italic;
+    }
+    .user-greeting {
+        font-size: 24px;
+        font-weight: 500;
+        color: #333;
+        margin-bottom: 10px;
+    }
+    @media (max-width: 768px) {
+        .my-properties-grid {
+            grid-template-columns: 1fr;
+        }
+        .footer-grid { grid-template-columns: 1fr; }
+        .footer-bottom { flex-direction: column; text-align: center; }
+        .footer-nav { justify-content: center; }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="logo-group">
+        <img src="images/roomverse-logo.jpg" alt="Logo" class="logo">
+        <strong class="logo-text">RoomVerse</strong>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span class="hamburger"></span>
+      </button>
+      <div class="nav-menu" id="navMenu">
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="index.html#feedback-section">Feedback</a></li>
+          <li><a href="index.html#contact-section">Contactus</a></li>
+          <li><a href="post-property1.html" class="post-btn">Post Property</a></li>
+        </ul>
+        <div class="account-bar" id="accountBar" style="display:none;">
+          <div class="user-actions-container">
+            <button class="user-actions-group" title="Account menu" id="userActionsToggle">
+              <span class="my-properties-btn" style="font-size: 18px;"><i class="fas fa-bars"></i></span>
+              <div class="account-avatar" id="avatar"></div>
+            </button>
+            <div class="user-dropdown-menu" id="userDropdownMenu">
+              <div class="dropdown-header"><div class="account-name" id="name"></div></div>
+              <a href="Dashboard.html" class="dropdown-item active">My Properties</a>
+              <a href="view-tours.html" class="dropdown-item">View Tours</a>
+              <a href="booking-status.html" class="dropdown-item">Booking Status</a>
+              <div class="dropdown-divider"></div>
+              <button id="signOutBtn" class="dropdown-item sign-out-btn">Sign Out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <section class="profile-section">
+    <div class="container">
+      <div class="profile-header">
+        <h1>My Properties</h1>
+        <p>Manage all your listings from a single place.</p>
+      </div>
+
+      <div id="property-list-container">
+        <p class="info-message">Loading properties...</p>
+      </div>
+    </div>
+  </section>
+
+  <footer style="background: #1e1e1e; color: #fff; text-align: center; padding: 25px 0; margin-top: 40px; font-size: 14px;">
+    &copy; 2025 RoomVerse Portal. All rights reserved.
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const propertyListContainer = document.getElementById('property-list-container');
+      let currentUserId = null; 
+      const API_BASE_URL = 'http://localhost:5002';
+
+      // --- AUTHENTICATION CHECK ---
+      firebase.auth().onAuthStateChanged(user => {
+        const accountBar = document.getElementById('accountBar');
+        const navMenu = document.getElementById('navMenu');
+        const loginLinks = navMenu.querySelectorAll('li:nth-child(4), li:nth-child(5)');
+
+        if (user) {
+          accountBar.style.display = 'flex';
+          document.getElementById('name').textContent = user.displayName || user.email.split('@')[0];
+          document.getElementById('avatar').textContent = (user.displayName || user.email)[0].toUpperCase();
+          loginLinks.forEach(link => link.style.display = 'none');
+          currentUserId = user.uid; // Store the user's ID
+
+          // User is signed in, fetch and display their properties
+          fetchUserProperties(currentUserId);
+        } else {
+          // User is not signed in, redirect them to sign-in page
+          alert('You must be logged in to view your properties.');
+          window.location.href = 'signin.html';
+        }
+      });
+
+      // Hamburger Menu Toggle (reused from index.html)
+      const navToggle = document.getElementById('navToggle');
+      const navMenu = document.getElementById('navMenu');
+      if (navToggle && navMenu) {
+        navToggle.addEventListener('click', () => {
+          navToggle.classList.toggle('active');
+          navMenu.classList.toggle('active');
+        });
+      }
+
+      // User Dropdown Toggle (reused from index.html)
+      const userActionsToggle = document.getElementById('userActionsToggle');
+      const userDropdownMenu = document.getElementById('userDropdownMenu');
+      if (userActionsToggle && userDropdownMenu) {
+        userActionsToggle.addEventListener('click', (event) => {
+          event.stopPropagation();
+          userDropdownMenu.classList.toggle('active');
+        });
+        document.addEventListener('click', () => {
+          if (userDropdownMenu.classList.contains('active')) {
+            userDropdownMenu.classList.remove('active');
+          }
+        });
+      }
+
+     
+      document.getElementById('signOutBtn')?.addEventListener('click', () => {
+        firebase.auth().signOut().then(() => {
+          window.location.href = 'index.html';
+        }).catch(error => {
+          console.error('Sign out error:', error);
+          alert('Error signing out. Please try again.');
+        });
+      });
+
+      
+
+      /**
+       * @param {string} userId 
+       */
+      async function fetchUserProperties(userId) {
+        propertyListContainer.innerHTML = '<p class="info-message">Fetching your properties...</p>';
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/properties?ownerId=${userId}`);
+          if (!response.ok) {
+            throw new Error('Failed to fetch properties from the server.');
+          }
+          const properties = await response.json();
+
+          if (properties.length === 0) {
+            propertyListContainer.innerHTML = '<p class="info-message">You have not posted any properties yet.</p>';
+            return;
+          }
+
+          renderProperties(properties);
+
+        } catch (error) {
+          console.error('Error fetching user properties:', error);
+          propertyListContainer.innerHTML = '<p class="info-message" style="color:red;">Error loading your properties. Please try again.</p>';
+        }
+      }
+
+      /**
+       * Renders property cards into the container.
+       * @param {Array<Object>} properties - An array of property objects.
+       */
+      function renderProperties(properties) {
+        const grid = document.createElement('div');
+        grid.className = 'my-properties-grid';
+
+        properties.forEach(property => {
+          const cardHtml = createPropertyCard(property);
+          grid.insertAdjacentHTML('beforeend', cardHtml);
+        });
+
+        propertyListContainer.innerHTML = '';
+        propertyListContainer.appendChild(grid);
+
+        addCardEventListeners();
+      }
+
+      /**
+       * Creates the HTML for a single property card with management options.
+       * @param {object} property - The property data.
+       * @returns {string} The HTML string for the card.
+       */
+      function createPropertyCard(property) {
+        const imageURL = property.photoURLs && property.photoURLs.length > 0 
+          ? `${API_BASE_URL}${property.photoURLs[0]}`
+          : 'images/roomverse-default.jpeg'; // Fallback image
+        
+        const statusClass = property.status === 'Booked' ? 'status-booked' : 'status-available';
+        const price = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(property.price);
+
+        return `
+          <div class="property-management-card" data-id="${property._id}">
+            <div class="card-image-wrapper">
+              <img src="${imageURL}" alt="${property.title}" onerror="this.onerror=null;this.src='images/roomverse-default.jpeg';">
+              <div class="property-status-badge ${statusClass}">${property.status || 'Available'}</div>
+            </div>
+            <div class="card-content">
+              <h3>${property.title}</h3>
+              <p>${property.address}</p>
+              <p>${property.bhk} | ${property.furnishing}</p>
+              <div class="price">${price}</div>
+              <div class="card-actions">
+                <button class="action-btn delete-btn" data-id="${property._id}">Delete</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /** Adds event listeners for the delete buttons. */
+      function addCardEventListeners() {
+        propertyListContainer.querySelectorAll('.delete-btn').forEach(button => {
+          button.addEventListener('click', (event) => {
+            const propertyId = event.target.dataset.id;
+            if (confirm('Are you sure you want to delete this property? This action cannot be undone.')) {
+              deleteProperty(propertyId, event.target.closest('.property-management-card'));
+            }
+          });
+        });
+      }
+
+      /**
+       * @param {string} propertyId - The ID of the property to delete.
+       * @param {HTMLElement} cardElement - The card element to remove from the DOM.
+       */
+      async function deleteProperty(propertyId, cardElement) {
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/properties/${propertyId}`, {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            // Send the current user's ID for backend verification
+            body: JSON.stringify({ userId: currentUserId })
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || 'Failed to delete property.');
+          }
+
+          // On success, remove the card from the UI
+          cardElement.remove();
+          alert('Property deleted successfully.');
+
+          // If no properties are left, show the "no properties" message
+          if (propertyListContainer.querySelectorAll('.property-management-card').length === 0) {
+            propertyListContainer.innerHTML = '<p class="info-message">You have no properties listed.</p>';
+          }
+
+        } catch (error) {
+          console.error('Deletion error:', error);
+          alert('Failed to delete property. Please try again later.');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

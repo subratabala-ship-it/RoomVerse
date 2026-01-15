@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Receipt Slip</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <style>
+        /* Base Styles for aesthetics */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: #333;
+            background: #f8f9fa;
+            line-height: 1.6;
+        }
+
+        /* Payment Slip Styles */
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .slip-header {
+            text-align: center;
+            border-bottom: 2px solid #ff7a00;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .slip-header h1 {
+            font-size: 32px;
+            color: #ff7a00;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .slip-header p {
+            color: #666;
+            font-size: 14px;
+        }
+        .slip-details {
+            display: grid;
+            grid-template-columns: 1fr; /* Single column for better mobile view */
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        @media (min-width: 500px) {
+            .slip-details {
+                grid-template-columns: 1fr 1fr; /* Two columns on larger screens */
+            }
+        }
+        
+        .slip-detail-block {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            background: #f9f9f9;
+        }
+        .slip-detail-block h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #137333;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+            padding-bottom: 5px;
+        }
+        .slip-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 15px;
+            border-bottom: 1px dotted #e0e0e0;
+        }
+        .slip-row:last-child {
+            border-bottom: none;
+        }
+        .slip-label {
+            color: #666;
+        }
+        .slip-value {
+            font-weight: 500;
+            color: #333;
+            text-align: right;
+        }
+        .slip-total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-top: 2px solid #333;
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 20px;
+            background: #e9e9e9;
+            border-radius: 8px;
+        }
+        .slip-total-row .slip-value {
+            color: #ff7a00;
+            font-size: 24px;
+        }
+        .print-btn {
+            background: #0d6efd;
+            margin-top: 30px;
+            padding: 12px 25px;
+            border-radius: 6px;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+            display: block;
+            width: 100%;
+        }
+        .print-btn:hover {
+            background: #0a58ca;
+        }
+        
+        /* Media query for printing */
+        @media print {
+            .print-btn {
+                display: none;
+            }
+            .container {
+                box-shadow: none;
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                background: white;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========= PAYMENT SLIP/RECEIPT SECTION ========= -->
+    <div class="container" id="paymentSlipSection">
+        <div class="slip-header">
+            <h1>PAYMENT CONFIRMATION</h1>
+            <p>Thank you for booking with RoomVerse. Your reservation is confirmed!</p>
+        </div>
+
+        <div class="slip-details">
+            <!-- PERSONAL DETAILS -->
+            <div class="slip-detail-block">
+                <h3><i class="fas fa-user-check"></i> Personal Details</h3>
+                <!-- Placeholder values are now 'N/A' -->
+                <div class="slip-row"><span class="slip-label">Customer Name:</span><span class="slip-value" id="slipName">N/A</span></div>
+                <div class="slip-row"><span class="slip-label">Email:</span><span class="slip-value" id="slipEmail">N/A</span></div>
+                <div class="slip-row"><span class="slip-label">Contact No.:</span><span class="slip-value" id="slipPhone">N/A</span></div>
+                <div class="slip-row"><span class="slip-label">Booking Date:</span><span class="slip-value" id="slipBookingDate">N/A</span></div>
+            </div>
+
+            <!-- HOTEL & BOOKING DETAILS -->
+            <div class="slip-detail-block">
+                <h3><i class="fas fa-bed"></i> Room & Booking Info</h3>
+                <div class="slip-row"><span class="slip-label">Hotel Name:</span><span class="slip-value" id="slipHotelName">N/A</span></div>
+                <div class="slip-row"><span class="slip-label">Room Type:</span><span class="slip-value" id="slipRoomType">N/A</span></div>
+                <div class="slip-row"><span class="slip-label">Check-in:</span><span class="slip-value" id="slipCheckIn">N/A</span></div>
+                <div class="slip-row"><span class="slip-label">Check-out:</span><span class="slip-value" id="slipCheckOut">N/A</span></div>
+            </div>
+        </div>
+
+        <div class="slip-detail-block">
+            <h3><i class="fas fa-receipt"></i> Transaction Details</h3>
+            <div class="slip-row"><span class="slip-label">Order ID:</span><span class="slip-value" id="slipOrderId">N/A</span></div>
+            <div class="slip-row"><span class="slip-label">Payment ID:</span><span class="slip-value" id="slipPaymentId">N/A</span></div>
+            <div class="slip-row"><span class="slip-label">Method:</span><span class="slip-value" id="slipPaymentMethod">Online Payment (Card/UPI)</span></div>
+            <div class="slip-row"><span class="slip-label">Base Fare:</span><span class="slip-value" id="slipBaseFare">N/A</span></div>
+            <div class="slip-row"><span class="slip-label">Taxes & Fees:</span><span class="slip-value" id="slipTaxes">N/A</span></div>
+        </div>
+
+        <div class="slip-total-row">
+            <span class="slip-label">Total Amount Paid:</span>
+            <span class="slip-value" id="slipAmountPaid">N/A</span>
+        </div>
+
+        <button class="print-btn" onclick="window.print()"><i class="fas fa-print"></i> Print Receipt</button>
+    </div>
+
+    <script>
+        // --- CORE FUNCTION TO POPULATE THE SLIP (No longer calls mock data) ---
+        
+        /**
+         * Populates the payment slip with transaction and user details.
+         * This function must be called from the page where the payment completes.
+         * * @param {object} data - An object containing all necessary details.
+         * @param {object} data.paymentResponse - Transaction details (razorpay_order_id, razorpay_payment_id, amount).
+         * @param {object} data.userDetails - Personal details (fullName, email, mobile).
+         * @param {object} data.bookingDetails - Hotel and stay details (hotelName, roomType, checkIn, checkOut, baseFare, taxes).
+         */
+        window.displayPaymentSlip = function(data) {
+            const { paymentResponse, userDetails, bookingDetails } = data;
+
+            // Helper to format currency
+            const formatCurrency = (amount) => `₹${(amount || 0).toFixed(2)}`;
+            const safeText = (text, fallback = 'N/A') => text || fallback;
+
+            // 1. Populate Personal Details
+            document.getElementById('slipName').textContent = safeText(userDetails.fullName);
+            document.getElementById('slipEmail').textContent = safeText(userDetails.email);
+            document.getElementById('slipPhone').textContent = safeText(userDetails.mobile);
+            document.getElementById('slipBookingDate').textContent = safeText(new Date().toLocaleDateString('en-GB'));
+
+            // 2. Populate Hotel & Booking Info
+            document.getElementById('slipHotelName').textContent = safeText(bookingDetails.hotelName);
+            document.getElementById('slipRoomType').textContent = safeText(bookingDetails.roomType);
+            document.getElementById('slipCheckIn').textContent = safeText(bookingDetails.checkIn);
+            document.getElementById('slipCheckOut').textContent = safeText(bookingDetails.checkOut);
+
+            // 3. Populate Transaction Details
+            document.getElementById('slipOrderId').textContent = safeText(paymentResponse.razorpay_order_id);
+            document.getElementById('slipPaymentId').textContent = safeText(paymentResponse.razorpay_payment_id);
+            
+            const baseFare = bookingDetails.baseFare || 0;
+            // Determine payment method text based on payment ID
+            const paymentMethodText = paymentResponse.razorpay_payment_id === 'N/A (Pay at Hotel)'
+                ? 'Pay at Hotel'
+                : 'Online Payment (Card/UPI)';
+            document.getElementById('slipPaymentMethod').textContent = paymentMethodText;
+            const taxes = bookingDetails.taxes || 0;
+            const totalAmount = baseFare + taxes;
+            
+            document.getElementById('slipBaseFare').textContent = formatCurrency(baseFare);
+            document.getElementById('slipTaxes').textContent = formatCurrency(taxes);
+            document.getElementById('slipAmountPaid').textContent = formatCurrency(totalAmount);
+            
+            // Optional: Hide/Show logic if this file is embedded
+            const slipContainer = document.getElementById('paymentSlipSection');
+            if (slipContainer) {
+                 slipContainer.style.display = 'block'; 
+            }
+        };
+
+        // --- ON PAGE LOAD, CHECK FOR DATA AND POPULATE THE SLIP ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const slipDataJSON = sessionStorage.getItem('paymentSlipData');
+
+            if (slipDataJSON) {
+                try {
+                    const slipData = JSON.parse(slipDataJSON);
+                    // Call the function to display the data on the slip
+                    window.displayPaymentSlip(slipData);
+
+                    // Clean up the session storage to prevent re-displaying old data
+                    sessionStorage.removeItem('paymentSlipData');
+                } catch (error) {
+                    console.error('Failed to parse or display payment slip data:', error);
+                    // Optionally, show an error message on the slip itself
+                    document.getElementById('slipOrderId').textContent = 'Error loading data';
+                }
+            } else {
+                console.warn('No payment slip data found in session storage.');
+                // The slip will show 'N/A' for all fields as a fallback.
+            }
+        });
+    </script>
+</body>
+</html>

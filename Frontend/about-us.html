@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>About Us - RoomVerse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  
+  <style>
+    /* Global/Base Styles (Copied from index.html/Dashboard.html for consistency) */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: #f4f7fb; color: #333; }
+    .container { width: 95%; max-width: 1300px; margin: auto; }
+
+    /* Navbar Styles (from index.html) */
+    .navbar { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; padding: 12px 0; font-family: 'Ubuntu', sans-serif; }
+    .nav-inner { display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+    .logo-group { display: flex; align-items: center; gap: 12px; }
+    .logo { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
+    .logo-text { color: #ff7a00; font-size: 24px; font-weight: 600; }
+    .nav-toggle { display: none; flex-direction: column; cursor: pointer; background: none; border: none; padding: 4px; }
+    .hamburger { width: 25px; height: 3px; background: #333; margin: 3px 0; transition: 0.3s; }
+    .nav-menu { display: flex; align-items: center; gap: 2rem; }
+    .nav-links { display: flex; list-style: none; gap: 2rem; }
+    .nav-links a { color: #333; text-decoration: none; font-weight: 500; transition: color 0.3s; }
+    .nav-links a:hover { color: #ff7a00; }
+    .post-btn { background: #ff7a00; color: white !important; padding: 10px 20px; border-radius: 6px; transition: background 0.3s; }
+    .post-btn:hover { background: #e66a00; }
+    .account-bar { display: flex; align-items: center; }
+    .user-actions-container { position: relative; }
+    .user-actions-group { display: flex; align-items: center; gap: 8px; background: #f8f9fa; border: 1px solid #e8eaed; border-radius: 20px; padding: 6px 12px; cursor: pointer; transition: background 0.2s; }
+    .account-avatar { width: 32px; height: 32px; border-radius: 50%; background: #ff7a00; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; }
+    .user-dropdown-menu { position: absolute; top: 120%; right: 0; background: white; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); min-width: 220px; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s; z-index: 100; }
+    .user-dropdown-menu.active { opacity: 1; visibility: visible; transform: translateY(0); }
+    .dropdown-header { padding: 16px; border-bottom: 1px solid #e5e7eb; }
+    .account-name { font-weight: 600; color: #1f2937; font-size: 15px; }
+    .dropdown-item { display: block; padding: 12px 16px; color: #4b5563; text-decoration: none; transition: background 0.2s; border: none; background: none; width: 100%; text-align: left; cursor: pointer; font-family: 'Ubuntu', sans-serif; font-size: 14px; }
+    .dropdown-item:hover { background: #f3f4f6; }
+    .dropdown-divider { height: 1px; background: #e5e7eb; margin: 8px 0; }
+    .sign-out-btn { color: #dc2626; font-weight: 500; }
+    
+    /* Active Link Styling for Navbar */
+    .nav-links a.active-link {
+        color: #ff7a00;
+        font-weight: 600;
+    }
+
+    /* --- ABOUT US SPECIFIC STYLES --- */
+    
+    /* Hero Section */
+    .about-hero {
+        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+        margin-bottom: 40px;
+        position: relative;
+        overflow: hidden;
+    }
+    .about-hero::before {
+        content: '';
+        position: absolute;
+        top: -50px;
+        left: -50px;
+        width: 200px;
+        height: 200px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        transform: rotate(45deg);
+    }
+    .about-hero::after {
+        content: '';
+        position: absolute;
+        bottom: -50px;
+        right: -50px;
+        width: 150px;
+        height: 150px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        transform: rotate(-30deg);
+    }
+    .about-hero h1 {
+        font-family: 'Ubuntu', sans-serif;
+        font-size: 48px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        z-index: 10;
+        position: relative;
+        text-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    .about-hero p {
+        font-size: 20px;
+        opacity: 0.9;
+        max-width: 800px;
+        margin: 0 auto;
+        z-index: 10;
+        position: relative;
+    }
+
+    /* Content Sections */
+    .content-section {
+        padding: 40px 0;
+        border-bottom: 1px solid #e8eaed;
+    }
+    .content-section:last-child {
+        border-bottom: none;
+    }
+
+    .section-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        align-items: center;
+    }
+    .section-grid.reverse {
+        grid-template-areas: "image text";
+    }
+    .section-grid.reverse .section-image {
+        grid-area: image;
+    }
+    .section-grid.reverse .section-text {
+        grid-area: text;
+    }
+
+    .section-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: #1e3a8a;
+        margin-bottom: 20px;
+    }
+    .section-text {
+        padding: 0 1rem; /* Adds horizontal padding */
+    }
+    .section-text p {
+        font-size: 16px;
+        line-height: 1.7;
+        margin-bottom: 15px;
+        color: #555;
+    }
+  
+
+    /* Key Metrics/Vision Section */
+    .vision-section {
+        background: #fff;
+        padding: 60px 0;
+        text-align: center;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        margin: 40px auto;
+    }
+    .vision-section h2 {
+        font-size: 36px;
+        color: #ff7a00;
+        margin-bottom: 40px;
+    }
+    .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+    }
+    .metric-card {
+        padding: 30px;
+        border-radius: 12px;
+        background: #f4f7fb;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, background 0.3s;
+    }
+    .metric-card:hover {
+        transform: translateY(-5px);
+        background: #fff0e5;
+    }
+    .metric-card i {
+        font-size: 40px;
+        color: #ff7a00;
+        margin-bottom: 15px;
+    }
+    .metric-card h3 {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: #1e3a8a;
+    }
+    .metric-card p {
+        font-size: 15px;
+        color: #666;
+    }
+
+    /* Call to Action */
+    .cta-section {
+        background: #e0f2fe;
+        padding: 60px 20px;
+        text-align: center;
+        border-radius: 12px;
+        margin: 40px 0;
+        border: 2px solid #93c5fd;
+    }
+    .cta-section h2 {
+        font-size: 32px;
+        color: #1e3a8a;
+        margin-bottom: 15px;
+    }
+    .cta-section p {
+        font-size: 18px;
+        color: #475569;
+        margin-bottom: 30px;
+    }
+    .cta-btn {
+        background: #ff7a00;
+        color: white;
+        padding: 15px 30px;
+        border: none;
+        border-radius: 50px;
+        font-size: 18px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .cta-btn:hover {
+        background: #e66a00;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(255, 122, 0, 0.4);
+    }
+    
+    /* Footer Styles (from index.html) */
+    .footer {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        color: #ffffff;
+        margin-top: 60px;
+        position: relative;
+        overflow: hidden;
+    }
+    .footer-content {
+        position: relative;
+        z-index: 2;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 20px 20px;
+        text-align: center;
+    }
+    .footer-simple {
+        font-size: 14px;
+        opacity: 0.8;
+    }
+
+    /* --- RESPONSIVE ADJUSTMENTS --- */
+    @media (max-width: 992px) {
+        .about-hero h1 { font-size: 40px; }
+        .about-hero p { font-size: 18px; }
+        .section-grid { grid-template-columns: 1fr; }
+        .section-grid.reverse { grid-template-areas: none; }
+        .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 576px) {
+        .nav-inner { padding: 0 1rem; }
+        .about-hero { padding: 50px 0; }
+        .about-hero h1 { font-size: 32px; }
+        .about-hero p { font-size: 16px; }
+        .metric-grid { grid-template-columns: 1fr; }
+        .section-title { font-size: 28px; }
+        .cta-section h2 { font-size: 24px; }
+        .cta-section p { font-size: 16px; }
+    }
+    @media (max-width: 768px) {
+        .nav-toggle { display: flex; }
+        .nav-menu { 
+            display: none; 
+            position: absolute; 
+            top: 100%; 
+            left: 0; 
+            right: 0; 
+            background: #fff; 
+            flex-direction: column; 
+            align-items: stretch; 
+            padding: 1rem; 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .nav-menu.active { display: flex; }
+        .nav-links { flex-direction: column; gap: 0; width: 100%; }
+        .nav-links li { width: 100%; }
+        .nav-links a { display: block; padding: 12px; border-bottom: 1px solid #f3f4f6; }
+        .account-bar { margin-top: 1rem; justify-content: center; }
+    }
+    @media (min-width: 769px) {
+        .nav-toggle { display: none; }
+        .nav-menu { display: flex; }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <div class="logo-group">
+        <img src="images/roomverse-logo.jpg" alt="Logo" class="logo">
+        <strong class="logo-text">RoomVerse</strong>
+      </div>
+      
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span class="hamburger"></span>
+      </button>
+      
+      <div class="nav-menu" id="navMenu">
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about-us.html" class="active-link">About Us</a></li>
+          <li><a href="index.html#feedback-section">Feedback</a></li>
+          <li><a href="index.html#contact-section">Contact Us</a></li>
+          <li class="auth-link sign-up-link"><a href="login.html">Sign-up</a></li>
+          <li class="auth-link sign-in-link"><a href="signin.html">Signin</a></li>
+          <li><a href="post-property1.html" class="post-btn">Post Property</a></li>
+        </ul>
+        <div class="account-bar" id="accountBar" style="display:none;">
+          <div class="user-actions-container">
+            <button class="user-actions-group" title="Account menu" id="userActionsToggle">
+              <span class="my-properties-btn"><i class="fas fa-bars"></i></span>
+              <div class="account-avatar" id="avatar"></div>
+            </button>
+            <div class="user-dropdown-menu" id="userDropdownMenu">
+              <div class="dropdown-header"><div class="account-name" id="name"></div></div>
+              <a href="Dashboard.html" class="dropdown-item">My Properties</a>
+              <a href="view-tours.html" class="dropdown-item">View Tours</a>
+              <a href="booking-status.html" class="dropdown-item">Booking Status</a>
+              <div class="dropdown-divider"></div>
+              <button id="signOutBtn" class="dropdown-item sign-out-btn">Sign Out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <section class="about-hero">
+    <div class="container">
+      <h1>Connecting People to Their Dream Homes</h1>
+      <p>RoomVerse is a leading real estate portal committed to simplifying property search and rental management across India.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    
+    <section class="content-section">
+      <div class="section-grid">
+        <div class="section-text">
+          <h2 class="section-title">Our Story</h2>
+          <p>Founded in 2025, RoomVerse was born from a simple idea: to make renting and leasing property an effortless experience. We recognized the complexity and time-consuming nature of finding reliable rentals and streamlined the entire process. From verified listings to secure booking and payment options, we aim to be the most trusted name in Indian real estate.</p>
+          <p>We believe in transparency, user-friendliness, and providing genuine value to both property owners and renters.</p>
+        </div>
+        <div class="section-image">
+      </div>
+    </section>
+    <section class="vision-section">
+      <div class="container">
+        <h2>Our Core Vision</h2>
+        <div class="metric-grid">
+          <div class="metric-card">
+            <i class="fas fa-rocket"></i>
+            <h3>Mission</h3>
+            <p>To provide a secure, transparent, and efficient platform for all property-related transactions, empowering users with smart tools and data.</p>
+          </div>
+          
+          <div class="metric-card">
+            <i class="fas fa-handshake"></i>
+            <h3>Values</h3>
+            <p>Integrity, Innovation, and Customer-Centricity drive every decision we make. We build trust through honest service.</p>
+          </div>
+          
+          <div class="metric-card">
+            <i class="fas fa-globe-asia"></i>
+            <h3>Reach</h3>
+            <p>Expanding our network to cover every major metropolitan area and beyond, ensuring a perfect home is always within reach.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <div class="section-grid reverse">
+        <div class="section-text">
+          <h2 class="section-title">What Makes Us Different</h2>
+          <p>We utilize cutting-edge technology to ensure that every listing you see is accurate and up-to-date. Our platform goes beyond simple listings by integrating crucial features like map-based proximity search, secure tour scheduling, and integrated payment gateways.</p>
+          <ul>
+            <li><i class="fas fa-check-circle" style="color: #ff7a00;"></i> **Integrated Tours:** Schedule visits directly with the owner via the portal.</li>
+            <li><i class="fas fa-check-circle" style="color: #ff7a00;"></i> **Secure Payments:** Complete your booking with our Razorpay-integrated payment process.</li>
+          </ul>
+        </div>
+        <div class="section-image">
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <h2>Ready to Find Your Next Home?</h2>
+      <p>Join thousands of happy renters and property owners today!</p>
+      <a href="index.html" class="cta-btn">
+        Start Exploring <i class="fas fa-arrow-right"></i>
+      </a>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-simple">
+                © 2025 RoomVerse Portal. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+
+  <script>
+    // --- JAVASCRIPT FOR NAVBAR & USER SESSION (Copied from index.html) ---
+    
+    // Firebase Auth Listener
+    if (typeof firebase !== 'undefined') {
+        firebase.auth().onAuthStateChanged(user => {
+            const accountBar = document.getElementById('accountBar');
+            const authLinks = document.querySelectorAll('.auth-link');
+            if (user) {
+                accountBar.style.display = 'flex';
+                document.getElementById('name').textContent = user.displayName || user.email.split('@')[0];
+                document.getElementById('avatar').textContent = (user.displayName || user.email)[0].toUpperCase();
+                authLinks.forEach(li => li.style.display = 'none');
+            } else {
+                accountBar.style.display = 'none';
+                authLinks.forEach(li => li.style.display = 'list-item');
+            }
+        });
+
+        // Sign Out Button Handler
+        document.getElementById('signOutBtn')?.addEventListener('click', () => {
+            firebase.auth().signOut().then(() => {
+                window.location.href = 'index.html';
+            }).catch(error => {
+                console.error('Sign out error:', error);
+                alert('Error signing out. Please try again.');
+            });
+        });
+    }
+
+    // Hamburger Menu Toggle
+    const navToggle = document.getElementById('navToggle');
+    const navMenu = document.getElementById('navMenu');
+    navToggle?.addEventListener('click', function() {
+        this.classList.toggle('active');
+        navMenu?.classList.toggle('active');
+    });
+
+    // User Dropdown Toggle
+    const userActionsToggle = document.getElementById('userActionsToggle');
+    const userDropdownMenu = document.getElementById('userDropdownMenu');
+    userActionsToggle?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        userDropdownMenu?.classList.toggle('active');
+    });
+    document.addEventListener('click', () => userDropdownMenu?.classList.remove('active'));
+
+  </script>
+</body>
+</html>
